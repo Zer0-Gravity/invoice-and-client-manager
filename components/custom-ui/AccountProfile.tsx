@@ -1,5 +1,5 @@
 import { Loader2, LogOut, Settings } from "lucide-react";
-import { Avatar, AvatarFallback } from "../ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { authClient } from "@/lib/auth-client";
 import Link from "next/link";
@@ -25,6 +25,7 @@ export default function AccountProfile() {
         <Popover>
             <PopoverTrigger>
                 <Avatar className="bg-secondary size-6">
+                    <AvatarImage src={user?.user.image ?? ""} />
                     <AvatarFallback className="text-foreground-secondary text-[10px] ring-0!">
                         {user?.user.name.slice(0, 2).toUpperCase()}
                     </AvatarFallback>
@@ -32,13 +33,21 @@ export default function AccountProfile() {
             </PopoverTrigger>
             <PopoverContent>
                 <div className="space-y-3">
-                    <div>
-                        <h1 className="font-bold text-[18px]">
-                            {user?.user.name}
-                        </h1>
-                        <p className="text-muted-foreground text-[12px]">
-                            {user?.user.email}
-                        </p>
+                    <div className="flex gap-2 items-center">
+                        <Avatar className="bg-secondary size-10">
+                            <AvatarImage src={user?.user.image ?? ""} />
+                            <AvatarFallback className="text-foreground-secondary text-[10px] ring-0!">
+                                {user?.user.name.slice(0, 2).toUpperCase()}
+                            </AvatarFallback>
+                        </Avatar>
+                        <div>
+                            <h1 className="font-bold text-[18px]">
+                                {user?.user.name}
+                            </h1>
+                            <p className="text-muted-foreground text-[12px]">
+                                {user?.user.email}
+                            </p>
+                        </div>
                     </div>
                     <Link
                         href={"/account"}
