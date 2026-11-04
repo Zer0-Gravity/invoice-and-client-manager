@@ -5,11 +5,12 @@ import { features } from "@/utils/data-features";
 import {
     createColumnHelper,
     filterFn_equalsString,
-    filterFn_includesString,
 } from "@tanstack/react-table";
 import { format } from "date-fns";
+import { updateStatus } from "../actions";
 
 export interface ClientColumnProps {
+    id: string;
     invoiceId: number;
     name: string;
     dueDate: Date;
@@ -68,7 +69,10 @@ export const columns = columnHelper.columns([
         header: () => <p>Actions</p>,
         cell: ({ row }) => (
             <div className="flex gap-3 items-center">
-                <button className="p-2 bg-secondary text-foreground-secondary rounded-lg text-[12px]">
+                <button
+                    onClick={() => updateStatus(row.original.id)}
+                    className="p-2 bg-secondary text-foreground-secondary rounded-lg text-[12px] active:scale-98"
+                >
                     Mark as Paid
                 </button>
             </div>

@@ -17,6 +17,7 @@ export default async function Invoices() {
     });
 
     const data = invoicesDB.map((d) => ({
+        id: d.id,
         invoiceId: d.number,
         name: d.clientName,
         dueDate: d.dueDate,

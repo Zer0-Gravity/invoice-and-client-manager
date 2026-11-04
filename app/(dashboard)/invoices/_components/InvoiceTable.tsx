@@ -84,7 +84,7 @@ export default function InvoiceTable<TData extends RowData>({
                         />
                     </div>
                     <button className="p-2 flex items-center justify-center bg-primary gap-3 rounded-lg">
-                        <Plus size={16} />
+                        <Plus size={16} className="text-foreground-primary" />
                         <span className="text-[14px] text-foreground-primary whitespace-nowrap">
                             New Invoice
                         </span>
