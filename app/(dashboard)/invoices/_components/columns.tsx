@@ -3,13 +3,14 @@
 import { Checkbox } from "@/components/ui/checkbox";
 import { features } from "@/utils/data-features";
 import { createColumnHelper } from "@tanstack/react-table";
+import { format } from "date-fns";
 
-interface ClientColumnProps {
-    invoiceId: string;
+export interface ClientColumnProps {
+    invoiceId: number;
     name: string;
-    dueDate: string;
-    dateIssued: string;
-    value: string;
+    dueDate: Date;
+    dateIssued: Date;
+    value: number;
     status: string;
 }
 
@@ -45,9 +46,11 @@ export const columns = columnHelper.columns([
     }),
     columnHelper.accessor("dueDate", {
         header: () => <p>Due Date</p>,
+        cell: ({ row }) => format(row.original.dueDate, "PPP"),
     }),
     columnHelper.accessor("dateIssued", {
         header: () => <p>Date Issued</p>,
+        cell: ({ row }) => format(row.original.dateIssued, "PPP"),
     }),
     columnHelper.accessor("value", {
         header: () => <p>Total</p>,
@@ -58,5 +61,12 @@ export const columns = columnHelper.columns([
     columnHelper.display({
         id: "actions-button",
         header: () => <p>Actions</p>,
+        cell: ({ row }) => (
+            <div className="flex gap-3 items-center">
+                <button className="p-2 bg-secondary text-foreground-secondary rounded-lg text-[12px]">
+                    Mark as Paid
+                </button>
+            </div>
+        ),
     }),
 ]);
