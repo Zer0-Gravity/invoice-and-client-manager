@@ -2,7 +2,11 @@
 
 import { Checkbox } from "@/components/ui/checkbox";
 import { features } from "@/utils/data-features";
-import { createColumnHelper } from "@tanstack/react-table";
+import {
+    createColumnHelper,
+    filterFn_equalsString,
+    filterFn_includesString,
+} from "@tanstack/react-table";
 import { format } from "date-fns";
 
 export interface ClientColumnProps {
@@ -57,6 +61,7 @@ export const columns = columnHelper.columns([
     }),
     columnHelper.accessor("status", {
         header: () => <p>Status</p>,
+        filterFn: filterFn_equalsString,
     }),
     columnHelper.display({
         id: "actions-button",
