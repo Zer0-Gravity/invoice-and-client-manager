@@ -56,7 +56,10 @@ export default function TableComp<TData extends RowData>({
                         ))
                     ) : (
                         <TableRow>
-                            <TableCell colSpan={tables.getAllColumns().length}>
+                            <TableCell
+                                colSpan={tables.getAllColumns().length}
+                                className="bg-card"
+                            >
                                 <div className="flex gap-2 items-center justify-center p-2">
                                     <Frown size={16} />
                                     <p>No data available</p>
