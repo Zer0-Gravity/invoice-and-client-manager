@@ -21,7 +21,9 @@ export default function ClientTable<TData extends RowData>({
 
     return (
         <section className="p-5">
-            <TableComp tables={tables} />
+            <div className="p-5">
+                <TableComp tables={tables} />
+            </div>
         </section>
     );
 }

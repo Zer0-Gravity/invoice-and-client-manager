@@ -4,7 +4,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { features } from "@/utils/data-features";
 import { createColumnHelper } from "@tanstack/react-table";
 
-interface InvoiceColumnHelper {
+export interface InvoiceColumnHelper {
     businessName: string;
     contactPerson: string;
     email: string;

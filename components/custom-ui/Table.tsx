@@ -4,7 +4,6 @@ import {
     FlexRender,
     Table as ReactTableType,
     RowData,
-    tableFeatures,
 } from "@tanstack/react-table";
 import {
     Table,
@@ -15,8 +14,7 @@ import {
     TableRow,
 } from "../ui/table";
 import { features } from "@/utils/data-features";
-import { Frown } from "lucide-react";
-import { table } from "console";
+import { ChevronLeft, ChevronRight, Frown } from "lucide-react";
 
 interface TableProps<TData extends RowData> {
     tables: ReactTableType<typeof features, TData>;
@@ -26,43 +24,68 @@ export default function TableComp<TData extends RowData>({
     tables,
 }: TableProps<TData>) {
     return (
-        <Table className="border border-muted-foreground overflow-hidden rounded-xl">
-            <TableHeader className="bg-card [$_tr]:border-muted-foreground">
-                {tables.getHeaderGroups().map((headerGroups) => (
-                    <TableRow key={headerGroups.id}>
-                        {headerGroups.headers.map((headers) => (
-                            <TableHead key={headers.id}>
-                                {headers.isPlaceholder ? null : (
-                                    <FlexRender header={headers} />
-                                )}
-                            </TableHead>
-                        ))}
-                    </TableRow>
-                ))}
-            </TableHeader>
-
-            <TableBody className="bg-background-sidebar">
-                {tables.getRowModel().rows.length !== 0 ? (
-                    tables.getRowModel().rows.map((row) => (
-                        <TableRow key={row.id}>
-                            {row.getAllCells().map((cell) => (
-                                <TableHead key={cell.id}>
-                                    <FlexRender cell={cell} />
+        <div>
+            <Table className="border overflow-hidden rounded-t-[15px]">
+                <TableHeader className="bg-card [&_tr]:border-muted-foreground/30">
+                    {tables.getHeaderGroups().map((headerGroups) => (
+                        <TableRow key={headerGroups.id}>
+                            {headerGroups.headers.map((headers) => (
+                                <TableHead key={headers.id} className="p-4">
+                                    {headers.isPlaceholder ? null : (
+                                        <FlexRender header={headers} />
+                                    )}
                                 </TableHead>
                             ))}
                         </TableRow>
-                    ))
-                ) : (
-                    <TableRow>
-                        <TableCell colSpan={tables.getAllColumns().length}>
-                            <div className="flex gap-2 items-center justify-center p-2">
-                                <Frown size={16} />
-                                <p>No data available</p>
-                            </div>
-                        </TableCell>
-                    </TableRow>
-                )}
-            </TableBody>
-        </Table>
+                    ))}
+                </TableHeader>
+
+                <TableBody className="[&_tr]:border-muted-foreground/20">
+                    {tables.getRowModel().rows.length !== 0 ? (
+                        tables.getRowModel().rows.map((row) => (
+                            <TableRow key={row.id} className="group">
+                                {row.getAllCells().map((cell) => (
+                                    <TableHead
+                                        key={cell.id}
+                                        className="p-4 cursor-pointer bg-card group-hover:text-foreground text-muted-foreground"
+                                    >
+                                        <FlexRender cell={cell} />
+                                    </TableHead>
+                                ))}
+                            </TableRow>
+                        ))
+                    ) : (
+                        <TableRow>
+                            <TableCell colSpan={tables.getAllColumns().length}>
+                                <div className="flex gap-2 items-center justify-center p-2">
+                                    <Frown size={16} />
+                                    <p>No data available</p>
+                                </div>
+                            </TableCell>
+                        </TableRow>
+                    )}
+                </TableBody>
+            </Table>
+
+            <div className="flex justify-between p-4 bg-card rounded-b-[15px]">
+                <p className="text-[14px] text-muted-foreground">{`Showing page ${tables.atoms.pagination.get().pageIndex + 1} out of ${tables.getPageCount()}`}</p>
+                <div className="flex gap-2 items-center">
+                    <button
+                        onClick={() => tables.getCanPreviousPage()}
+                        disabled={!tables.getCanPreviousPage()}
+                        className="p-1 border border-muted-foreground rounded-md disabled:text-muted-foreground"
+                    >
+                        <ChevronLeft size={16} />
+                    </button>
+                    <button
+                        onClick={() => tables.getCanNextPage()}
+                        disabled={!tables.getCanNextPage()}
+                        className="p-1 border border-muted-foreground rounded-md disabled:text-muted-foreground"
+                    >
+                        <ChevronRight size={16} />
+                    </button>
+                </div>
+            </div>
+        </div>
     );
 }

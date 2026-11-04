@@ -1,5 +1,6 @@
 import {
     cellSelectionFeature,
+    rowPaginationFeature,
     rowSelectionFeature,
     tableFeatures,
 } from "@tanstack/react-table";
@@ -7,4 +8,5 @@ import {
 export const features = tableFeatures({
     rowSelectionFeature,
     cellSelectionFeature,
+    rowPaginationFeature,
 });
