@@ -26,7 +26,7 @@ export default function InputField({
                             type="text"
                             placeholder={placeholder}
                             onBlur={field.onBlur}
-                            value={field.value}
+                            value={field.value ?? ""}
                             onChange={field.onChange}
                             className="h-10 p-2 bg-input-background border border-input-border outline-input-ring rounded-md text-[14px] w-full"
                         />

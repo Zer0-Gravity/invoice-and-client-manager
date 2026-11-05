@@ -3,8 +3,10 @@
 import { Checkbox } from "@/components/ui/checkbox";
 import { features } from "@/utils/data-features";
 import { createColumnHelper } from "@tanstack/react-table";
+import Link from "next/link";
 
 export interface InvoiceColumnHelper {
+    id?: string;
     businessName: string;
     contactPerson: string;
     email: string;
@@ -54,5 +56,12 @@ export const columns = [
     }),
     columnHelper.accessor("invoices", {
         header: () => <p>Invoices</p>,
+    }),
+    columnHelper.display({
+        id: "action-button",
+        header: () => <p>Action</p>,
+        cell: ({ row }) => (
+            <Link href={`/clients/${row.original.id}`}>Open</Link>
+        ),
     }),
 ];

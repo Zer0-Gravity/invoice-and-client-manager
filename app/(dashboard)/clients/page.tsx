@@ -19,6 +19,7 @@ export default async function Clients() {
     });
 
     const data = clientDb.map((d) => ({
+        id: d.id,
         businessName: d.businessName,
         contactPerson: d.contactName ?? "",
         email: d.email,
