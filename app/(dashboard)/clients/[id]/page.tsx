@@ -16,9 +16,11 @@ export default async function Details({
         include: { invoices: true },
     });
 
+    if (!clientDb) return <div>No client database found</div>;
+
     return (
         <PageWrapper>
-            <ClientDetails />
+            <ClientDetails database={clientDb} />
         </PageWrapper>
     );
 }

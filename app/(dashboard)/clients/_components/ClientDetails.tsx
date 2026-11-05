@@ -5,10 +5,31 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { motion } from "motion/react";
 import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
+import CLientInvoices from "./ClientInvoices";
+import { Client, Invoice } from "@/app/generated/prisma/client";
+import { columns } from "./columnDetail";
 
-export default function ClientDetails() {
+type ClientDatabase = Client & { invoices: Invoice[] };
+
+interface ClientProps {
+    database: ClientDatabase;
+}
+
+export default function ClientDetails({ database }: ClientProps) {
     const [currentTab, setCurrentTab] = useState<string>("Client");
     const methods = useForm();
+
+    const data = database.invoices.map((d) => ({
+        id: d.id,
+        invoiceId: d.number,
+        note: d.notes ?? "",
+        dueDate: d.dueDate,
+        issueDate: d.issueDate,
+        discount: d.discount,
+        tax: d.tax,
+        status: d.status,
+        total: d.total,
+    }));
 
     return (
         <div className="p-10">
@@ -92,6 +113,10 @@ export default function ClientDetails() {
                             </div>
                         </form>
                     </FormProvider>
+                )}
+
+                {currentTab === "Invoices" && (
+                    <CLientInvoices columns={columns} data={data} />
                 )}
             </section>
         </div>
