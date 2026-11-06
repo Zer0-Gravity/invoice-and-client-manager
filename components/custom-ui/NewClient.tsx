@@ -57,7 +57,7 @@ export default function NewClient() {
             setConfirmation(true);
             return;
         }
-
+        reset();
         setIsOpen(open);
     };
 
@@ -145,6 +145,7 @@ export default function NewClient() {
                 </DialogContent>
             </Dialog>
 
+            {/* Alert Dialog */}
             <Dialog open={confirmation} onOpenChange={setConfirmation}>
                 <DialogContent>
                     <DialogHeader>
