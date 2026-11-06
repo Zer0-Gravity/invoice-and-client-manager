@@ -5,13 +5,16 @@ import {
     Dialog,
     DialogContent,
     DialogDescription,
+    DialogFooter,
     DialogHeader,
+    DialogTitle,
     DialogTrigger,
 } from "../ui/dialog";
 import InputField from "./InputField";
 import { FormProvider, useForm } from "react-hook-form";
 import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
 
 const validatorSchema = z.object({
     name: z.string({
@@ -31,74 +34,142 @@ type FormData = z.infer<typeof validatorSchema>;
 export default function NewClient() {
     const methods = useForm<FormData>({
         resolver: zodResolver(validatorSchema),
+        defaultValues: {
+            name: "",
+            email: "",
+            contactPerson: "",
+            address: "",
+            phone: "",
+        },
     });
+    const {
+        reset,
+        formState: { isDirty },
+    } = methods;
+
+    const [isOpen, setIsOpen] = useState<boolean>(false);
+    const [confirmation, setConfirmation] = useState<boolean>(false);
+
+    // Function to prevent dialog closing if there value inside form
+    const handleInteract = (open: boolean) => {
+        //If there any value show the alert dialog
+        if (isDirty) {
+            setConfirmation(true);
+            return;
+        }
+
+        setIsOpen(open);
+    };
 
     const handleAddClient = async (data: FormData) => {
         console.log(data);
+        setIsOpen(false);
+        reset();
+    };
+
+    //Close and delete the form value upon execution
+    const handleDestructive = () => {
+        setConfirmation(false);
+        setIsOpen(false);
+        reset();
     };
 
     return (
-        <Dialog>
-            <DialogTrigger className="bg-primary p-2 rounded-lg flex items-center gap-2">
-                <Plus size={14} className="text-foreground-primary" />
-                <p className="text-[14px] text-foreground-primary">
-                    New Client
-                </p>
-            </DialogTrigger>
-            <DialogContent className="p-4">
-                <DialogHeader className="text-[20px] font-bold">
-                    New Client
-                </DialogHeader>
-                <DialogDescription>
-                    Add new client to your client list
-                </DialogDescription>
-                <FormProvider {...methods}>
-                    <form
-                        onSubmit={methods.handleSubmit(handleAddClient)}
-                        className="space-y-4"
-                    >
-                        <InputField
-                            name="name"
-                            placeholder="e.g Acme Corp / John Doe"
-                            label="Business Name"
-                        />
-                        <InputField
-                            name="email"
-                            placeholder="e.g acmecorp@mail.com"
-                            label="E-mail"
-                        />
-                        <InputField
-                            name="contactPerson"
-                            placeholder="e.g John Doe (Optional)"
-                            label="Contact Person"
-                        />
-                        <InputField
-                            name="address"
-                            placeholder="e.g 123 Market, Acadia (Optional)"
-                            label="Address"
-                        />
-                        <InputField
-                            name="phone"
-                            placeholder="e.g +1-234-345-432 (Optional)"
-                            label="Phone"
-                        />
-                        <div className="flex justify-end">
-                            <button
-                                type="submit"
-                                className="p-2 rounded-lg flex items-center gap-2 bg-primary active:scale-98"
-                            >
-                                <Save
-                                    size={14}
-                                    className="text-foreground-primary"
-                                />
-                                <span className="text-[14px] text-foreground-primary">
-                                    Save
-                                </span>
-                            </button>
-                        </div>
-                    </form>
-                </FormProvider>
-            </DialogContent>
-        </Dialog>
+        <>
+            {/* Main Dialog */}
+            <Dialog open={isOpen} onOpenChange={handleInteract}>
+                <DialogTrigger className="bg-primary p-2 rounded-lg flex items-center gap-2 active:scale-98">
+                    <Plus size={14} className="text-foreground-primary" />
+                    <p className="text-[14px] text-foreground-primary">
+                        New Client
+                    </p>
+                </DialogTrigger>
+                <DialogContent className="p-4">
+                    <DialogHeader>
+                        <DialogTitle className="text-[20px]">
+                            {" "}
+                            New Client
+                        </DialogTitle>
+                        <DialogDescription>
+                            Add new client to your client list
+                        </DialogDescription>
+                    </DialogHeader>
+                    <FormProvider {...methods}>
+                        <form
+                            onSubmit={methods.handleSubmit(handleAddClient)}
+                            className="space-y-4"
+                        >
+                            <InputField
+                                name="name"
+                                placeholder="e.g Acme Corp / John Doe"
+                                label="Business Name"
+                            />
+                            <InputField
+                                name="email"
+                                placeholder="e.g acmecorp@mail.com"
+                                label="E-mail"
+                            />
+                            <InputField
+                                name="contactPerson"
+                                placeholder="e.g John Doe (Optional)"
+                                label="Contact Person"
+                            />
+                            <InputField
+                                name="address"
+                                placeholder="e.g 123 Market, Acadia (Optional)"
+                                label="Address"
+                            />
+                            <InputField
+                                name="phone"
+                                placeholder="e.g +1-234-345-432 (Optional)"
+                                label="Phone"
+                            />
+                            <DialogFooter>
+                                <div className="flex justify-end">
+                                    <button
+                                        type="submit"
+                                        className="p-2 rounded-lg flex items-center gap-2 bg-primary active:scale-98"
+                                    >
+                                        <Save
+                                            size={14}
+                                            className="text-foreground-primary"
+                                        />
+                                        <span className="text-[14px] text-foreground-primary">
+                                            Save
+                                        </span>
+                                    </button>
+                                </div>
+                            </DialogFooter>
+                        </form>
+                    </FormProvider>
+                </DialogContent>
+            </Dialog>
+
+            <Dialog open={confirmation} onOpenChange={setConfirmation}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Discard Changes?</DialogTitle>
+                        <DialogDescription>
+                            You have unsaved changes, are you sure to delete the
+                            data?
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <button
+                            className="bg-green-500 p-2 rounded-lg text-white"
+                            onClick={() => setConfirmation(false)}
+                        >
+                            Keep Editing
+                        </button>
+                        <button
+                            className="bg-red-500 p-2 rounded-lg text-white"
+                            onClick={handleDestructive}
+                        >
+                            Delete Values
+                        </button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+        </>
     );
 }
