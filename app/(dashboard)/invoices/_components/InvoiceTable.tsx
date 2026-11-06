@@ -6,6 +6,7 @@ import { features } from "@/utils/data-features";
 import { ColumnDef, RowData, useTable } from "@tanstack/react-table";
 import { Plus, Search } from "lucide-react";
 import { motion } from "motion/react";
+import Link from "next/link";
 
 interface InvoiceTableProps<TData extends RowData> {
     columns: ColumnDef<typeof features, TData, any>[];
@@ -83,12 +84,15 @@ export default function InvoiceTable<TData extends RowData>({
                             className="absolute top-1/2 -translate-y-1/2 left-4 text-muted-foreground"
                         />
                     </div>
-                    <button className="p-2 flex items-center justify-center bg-primary gap-3 rounded-lg">
+                    <Link
+                        href={"/invoices/new"}
+                        className="p-2 flex items-center justify-center bg-primary gap-3 rounded-lg active:scale-98 "
+                    >
                         <Plus size={16} className="text-foreground-primary" />
                         <span className="text-[14px] text-foreground-primary whitespace-nowrap">
                             New Invoice
                         </span>
-                    </button>
+                    </Link>
                 </div>
             </div>
             <TableComp tables={tables} />
