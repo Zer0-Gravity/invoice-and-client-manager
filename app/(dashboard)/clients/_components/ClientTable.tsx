@@ -1,9 +1,10 @@
 "use client";
 
+import NewClient from "@/components/custom-ui/NewClient";
 import TableComp from "@/components/custom-ui/Table";
 import { features } from "@/utils/data-features";
 import { ColumnDef, RowData, useTable } from "@tanstack/react-table";
-import { Plus, Search } from "lucide-react";
+import { Search } from "lucide-react";
 
 interface ClientTableProps<TData extends RowData> {
     columns: ColumnDef<typeof features, TData, any>[];
@@ -41,10 +42,7 @@ export default function ClientTable<TData extends RowData>({
                 </div>
 
                 <div>
-                    <button className="flex items-center gap-2 bg-primary p-2 rounded-lg active:scale-99">
-                        <Plus size={16} />
-                        <p className="text-[14px]">Add Client</p>
-                    </button>
+                    <NewClient />
                 </div>
             </div>
             <TableComp tables={tables} />
