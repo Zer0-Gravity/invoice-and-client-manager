@@ -1,4 +1,5 @@
 import { Controller, useFormContext } from "react-hook-form";
+import FormError from "./FormError";
 
 interface InputFieldProps {
     name: string;
@@ -18,8 +19,8 @@ export default function InputField({
             <Controller
                 name={name}
                 control={control}
-                render={({ field }) => (
-                    <div className="space-y-3">
+                render={({ field, fieldState: { error } }) => (
+                    <div className="space-y-3 ">
                         <p className="font-semibold text-[14px]">{label}</p>
 
                         <input
@@ -30,6 +31,8 @@ export default function InputField({
                             onChange={field.onChange}
                             className="h-10 p-2 bg-input-background border border-input-border outline-input-ring rounded-md text-[14px] w-full"
                         />
+
+                        <FormError error={error} />
                     </div>
                 )}
             />
