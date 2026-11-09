@@ -11,7 +11,6 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { currency } from "@/utils/json";
-import { Plus, Trash } from "lucide-react";
 import { useState } from "react";
 
 export default function NewInvoice({ clientDB }: { clientDB: Client[] }) {
@@ -22,14 +21,14 @@ export default function NewInvoice({ clientDB }: { clientDB: Client[] }) {
     );
 
     return (
-        <div className="p-10 h-full ">
+        <div className="p-10 flex-1 border">
             <header className="flex justify-end gap-2">
                 <button>Preview</button>
                 <button>Send Invoice</button>
             </header>
 
-            <div>
-                <section className="bg-card h-full p-3 rounded-lg max-w-137.5 space-y-3">
+            <div className="flex-1 min-h-0">
+                <section className="bg-card h-full p-3 rounded-lg max-w-137.5 space-y-3 overflow-y-auto ">
                     <div className="space-y-2">
                         <p className="font-semibold">Billed To</p>
                         <Select
