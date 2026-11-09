@@ -17,6 +17,7 @@ import {
     BreadcrumbSeparator,
 } from "../ui/breadcrumb";
 import Link from "next/link";
+import React from "react";
 
 export default function Topbar() {
     const path = usePathname();
@@ -64,13 +65,12 @@ export default function Topbar() {
                                         char.toUpperCase(),
                                     );
 
-                                    
                                 //get the last path
                                 const isLast =
                                     index === pathSegments.length - 1;
 
                                 return (
-                                    <>
+                                    <React.Fragment key={index}>
                                         <BreadcrumbSeparator />
                                         <BreadcrumbItem>
                                             {isLast ? (
@@ -78,14 +78,12 @@ export default function Topbar() {
                                                     {label}
                                                 </BreadcrumbPage>
                                             ) : (
-                                                <BreadcrumbLink>
-                                                    <Link href={href}>
-                                                        {label}
-                                                    </Link>
+                                                <BreadcrumbLink href={href}>
+                                                    {label}
                                                 </BreadcrumbLink>
                                             )}
                                         </BreadcrumbItem>
-                                    </>
+                                    </React.Fragment>
                                 );
                             })}
                         </BreadcrumbList>
