@@ -18,7 +18,7 @@ interface ItemsRow {
     detail: string;
     quantity: string;
     price: string;
-    total: string;
+    total: number;
 }
 
 const createEmptyRow = (): ItemsRow => ({
@@ -26,12 +26,19 @@ const createEmptyRow = (): ItemsRow => ({
     detail: "",
     quantity: "",
     price: "",
-    total: "",
+    total: 0,
 });
 
-export default function NewInvoice({ clientDB }: { clientDB: Client[] }) {
+export default function NewInvoice({
+    clientDB,
+    defCurrency,
+}: {
+    clientDB: Client[];
+    defCurrency: string | null | undefined;
+}) {
     const [selectedClientId, setSelectedCLientId] = useState<string>("");
     const [rowList, setRowList] = useState<ItemsRow[]>([createEmptyRow()]);
+    const [currencySelector, setCurrencySelector] = useState<string>("");
 
     const addRow = () => {
         setRowList((prev) => [...prev, createEmptyRow()]);
@@ -44,9 +51,18 @@ export default function NewInvoice({ clientDB }: { clientDB: Client[] }) {
         value: string,
     ) => {
         setRowList((prev) =>
-            prev.map((item) =>
-                item.id === id ? { ...item, [field]: value } : item,
-            ),
+            prev.map((item) => {
+                if (item.id !== id) return item;
+
+                const updated = { ...item, [field]: value };
+
+                //Update the total 
+                updated.total =
+                    (Number(updated.quantity) || 0) *
+                    (Number(updated.price) || 0);
+
+                return updated;
+            }),
         );
     };
 
@@ -54,9 +70,22 @@ export default function NewInvoice({ clientDB }: { clientDB: Client[] }) {
         setRowList((prev) => prev.filter((p) => p.id !== rowId));
     };
 
+    //Get the selected client
     const selectedClient = clientDB.find(
         (client) => String(client.id) === selectedClientId,
     );
+
+    //Calculate the total items
+    const subTotal = rowList.reduce(
+        (acc, { total = 0 }) => acc + Number(total),
+        0,
+    );
+
+    //Format the subtotal based on the user default currency or selector
+    const formattedSubTotal = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: `${currencySelector ? currencySelector : defCurrency}`,
+    }).format(subTotal);
 
     return (
         <div className="p-10 flex-1 border">
@@ -140,7 +169,12 @@ export default function NewInvoice({ clientDB }: { clientDB: Client[] }) {
                             <p className="font-semibold text-[14px]">
                                 Currency
                             </p>
-                            <Select>
+                            <Select
+                                value={currencySelector}
+                                onValueChange={(val) =>
+                                    setCurrencySelector(val ?? "")
+                                }
+                            >
                                 <SelectTrigger className="h-12! min-w-50 bg-input-background border-input-border w-full">
                                     <SelectValue
                                         placeholder="Use default currency"
@@ -174,10 +208,6 @@ export default function NewInvoice({ clientDB }: { clientDB: Client[] }) {
                                 <p className="w-25">Total</p>
                             </div>
                             {rowList.map((row, index) => {
-                                const total =
-                                    Number(row.quantity) * Number(row.price) ||
-                                    0;
-
                                 return (
                                     <div
                                         key={index}
@@ -185,6 +215,14 @@ export default function NewInvoice({ clientDB }: { clientDB: Client[] }) {
                                     >
                                         <input
                                             type="text"
+                                            value={row.detail}
+                                            onChange={(e) =>
+                                                updateField(
+                                                    row.id,
+                                                    "detail",
+                                                    e.target.value,
+                                                )
+                                            }
                                             className="bg-input-background h-10 w-40 rounded-md border border-input-border p-2 text-[12px]"
                                             placeholder="Item detail"
                                         />
@@ -216,7 +254,7 @@ export default function NewInvoice({ clientDB }: { clientDB: Client[] }) {
                                         />
                                         <input
                                             type="number"
-                                            value={total}
+                                            value={row.total}
                                             className="bg-input-background h-10 w-25 rounded-md border border-input-border p-2 text-[12px]"
                                             placeholder="0"
                                             readOnly
@@ -241,7 +279,7 @@ export default function NewInvoice({ clientDB }: { clientDB: Client[] }) {
                                 </button>
 
                                 <h1 className="font-semibold m-4">
-                                    Total: 32473
+                                    {`Total: ${formattedSubTotal}`}
                                 </h1>
                             </div>
                         </div>

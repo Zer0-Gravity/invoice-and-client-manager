@@ -15,11 +15,19 @@ export default async function NewInvoices() {
         where: { userId: session.user.id },
     });
 
+    const currency = await prisma.user.findUnique({
+        where: { id: session.user.id },
+        select: { defaultCurrency: true },
+    });
+
     if (!clientDB) return;
 
     return (
         <PageWrapper>
-            <NewInvoice clientDB={clientDB} />
+            <NewInvoice
+                clientDB={clientDB}
+                defCurrency={currency?.defaultCurrency}
+            />
         </PageWrapper>
     );
 }
