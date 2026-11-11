@@ -12,17 +12,14 @@ export default async function Dashboard() {
 
     if (!session) return;
 
+    const currency = session.user.defaultCurrency;
+
     const clientCount = await prisma.client.findMany({
         where: { userId: session.user.id },
     });
 
     const invoiceDb = await prisma.invoice.findMany({
         where: { userId: session.user.id },
-    });
-
-    const userCurrency = await prisma.user.findUnique({
-        where: { id: session.user.id },
-        select: { defaultCurrency: true },
     });
 
     const totalRevenue = invoiceDb
@@ -56,7 +53,7 @@ export default async function Dashboard() {
                         <p className="font-extrabold text-[25px]">
                             {new Intl.NumberFormat("en-US", {
                                 style: "currency",
-                                currency: `${userCurrency?.defaultCurrency ? userCurrency.defaultCurrency : "USD"}`,
+                                currency: `${currency ? currency : "USD"}`,
                             }).format(totalRevenue)}
                         </p>
                     </div>
