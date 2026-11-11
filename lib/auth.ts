@@ -8,6 +8,14 @@ export const auth = betterAuth({
         provider: "postgresql",
     }),
 
+    user: {
+        additionalFields: {
+            firstName: { type: "string", required: false },
+            lastName: { type: "string", required: false },
+            defaultCurrency: { type: "string", required: false },
+        },
+    },
+
     emailAndPassword: {
         enabled: true,
         autoSignIn: false,
