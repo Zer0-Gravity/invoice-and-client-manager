@@ -39,6 +39,8 @@ export default function NewInvoice({
     const [selectedClientId, setSelectedCLientId] = useState<string>("");
     const [rowList, setRowList] = useState<ItemsRow[]>([createEmptyRow()]);
     const [currencySelector, setCurrencySelector] = useState<string>("");
+    const [tax, setTax] = useState<number>(0);
+    const [discount, setDiscount] = useState<number>(0);
 
     const addRow = () => {
         setRowList((prev) => [...prev, createEmptyRow()]);
@@ -56,7 +58,7 @@ export default function NewInvoice({
 
                 const updated = { ...item, [field]: value };
 
-                //Update the total 
+                //Update the total
                 updated.total =
                     (Number(updated.quantity) || 0) *
                     (Number(updated.price) || 0);
@@ -284,11 +286,16 @@ export default function NewInvoice({
                             </div>
                         </div>
                     </div>
+
+                    {/* Discount and Tax */}
                     <div className="flex gap-3">
                         <div className="flex-1 space-y-2">
                             <p className="font-semibold text-[14px]">Tax</p>
                             <input
-                                type="text"
+                                type="number"
+                                value={tax}
+                                onChange={(e) => setTax(Number(e.target.value))}
+                                placeholder="0"
                                 className="bg-input-background h-10 rounded-md border border-input-border p-2 text-[12px] w-full"
                             />
                         </div>
@@ -297,7 +304,12 @@ export default function NewInvoice({
                                 Discount
                             </p>
                             <input
-                                type="text"
+                                type="number"
+                                value={discount}
+                                onChange={(e) =>
+                                    setDiscount(Number(e.target.value))
+                                }
+                                placeholder="0"
                                 className="bg-input-background h-10 rounded-md border border-input-border p-2 text-[12px] w-full"
                             />
                         </div>

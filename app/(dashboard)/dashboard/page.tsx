@@ -1,8 +1,34 @@
 import LineChartComp from "./_components/LineChart";
 import BarChartComp from "./_components/BarChart";
 import PageWrapper from "@/components/custom-ui/PageWrapper";
+import { auth } from "@/lib/auth";
+import { headers } from "next/headers";
+import prisma from "@/lib/prisma";
+
+export const instant = false;
 
 export default async function Dashboard() {
+    const session = await auth.api.getSession({ headers: await headers() });
+
+    if (!session) return;
+
+    const clientCount = await prisma.client.findMany({
+        where: { userId: session.user.id },
+    });
+
+    const invoiceDb = await prisma.invoice.findMany({
+        where: { userId: session.user.id },
+    });
+
+    const userCurrency = await prisma.user.findUnique({
+        where: { id: session.user.id },
+        select: { defaultCurrency: true },
+    });
+
+    const totalRevenue = invoiceDb
+        .filter((inv) => inv.status === "PAID")
+        .reduce((acc, cur) => acc + cur.total, 0);
+
     return (
         <PageWrapper>
             <section className="p-5 flex h-full justify-center overflow-y-auto scroll-none">
@@ -11,17 +37,28 @@ export default async function Dashboard() {
                     <BarChartComp />
                     <div className="client">
                         <p className="text-muted-foreground">Client</p>
-                        <p className="font-extrabold text-[25px]">134</p>
+                        <p className="font-extrabold text-[25px]">
+                            {clientCount.length}
+                        </p>
                     </div>
                     <div className="draft">
                         <p className="text-muted-foreground">Draft</p>
-                        <p className="font-extrabold text-[25px]">134</p>
+                        <p className="font-extrabold text-[25px]">
+                            {
+                                invoiceDb.filter(
+                                    (inv) => inv.status === "DRAFT",
+                                ).length
+                            }
+                        </p>
                     </div>
                     <div className="revenue">
-                        <p className="text-muted-foreground">
-                            Revenue this month
+                        <p className="text-muted-foreground">Total Revenue</p>
+                        <p className="font-extrabold text-[25px]">
+                            {new Intl.NumberFormat("en-US", {
+                                style: "currency",
+                                currency: `${userCurrency?.defaultCurrency ? userCurrency.defaultCurrency : "USD"}`,
+                            }).format(totalRevenue)}
                         </p>
-                        <p className="font-extrabold text-[25px]">134</p>
                     </div>
                     <div className="attention h-full min-h-125 overflow-hidden">
                         <p className="font-medium mb-3">Need Attention</p>
