@@ -4,6 +4,8 @@ import PageWrapper from "@/components/custom-ui/PageWrapper";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import prisma from "@/lib/prisma";
+import { format } from "date-fns";
+import { StatusStyle } from "@/utils/json";
 
 export const instant = false;
 
@@ -61,32 +63,49 @@ export default async function Dashboard() {
                         <p className="font-medium mb-3">Need Attention</p>
 
                         <div className="overflow-y-auto min-h-0 h-full flex flex-col gap-2 scroll-none">
-                            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map(
-                                (key) => (
-                                    <div
-                                        key={key}
-                                        className="h-15 flex justify-between items-center bg-base p-2 rounded-md"
-                                    >
-                                        <p className="font-bold">Acme Corp</p>
-                                        <p className="text-muted-foreground">
-                                            Due 24 Oct 2026
-                                        </p>
-                                        <p className="font-bold">2345.0</p>
-                                        <p
-                                            style={{
-                                                backgroundColor: `#df603550`,
-                                                fontSize: "14px",
-                                                padding: "8px",
-                                                borderColor: "#df6035",
-                                                color: "#df6035",
-                                            }}
-                                            className="rounded-full border"
+                            {invoiceDb
+                                .filter((inv) => inv.status === "OVERDUE")
+                                .map((inv) => {
+                                    const status = StatusStyle[inv.status];//Set the status Style
+
+                                    return (
+                                        <div
+                                            key={inv.id}
+                                            className="h-15 flex justify-between items-center bg-base p-2 rounded-md"
                                         >
-                                            Pending
-                                        </p>
-                                    </div>
-                                ),
-                            )}
+                                            <p className="font-bold">
+                                                {inv.clientName}
+                                            </p>
+                                            <p className="text-muted-foreground">
+                                                {format(inv.dueDate, "PPP")}
+                                            </p>
+                                            <p className="font-bold">
+                                                {new Intl.NumberFormat(
+                                                    "en-US",
+                                                    {
+                                                        style: "currency",
+                                                        currency: `${currency ? currency : "USD"}`,
+                                                    },
+                                                ).format(inv.total)}
+                                            </p>
+                                            <p
+                                                style={{
+                                                    backgroundColor: `${status.color}50`,
+                                                    fontSize: "12px",
+                                                    padding: "8px",
+                                                    borderColor: `${status.color}`,
+                                                    color: `${status.color}`,
+                                                }}
+                                                className="rounded-full border font-semibold"
+                                            >
+                                                {status.label.slice(0, 1) +
+                                                    status.label
+                                                        .slice(1)
+                                                        .toLowerCase()}
+                                            </p>
+                                        </div>
+                                    );
+                                })}
                         </div>
                     </div>
                     <div className="top h-full min-h-125 overflow-hidden">
