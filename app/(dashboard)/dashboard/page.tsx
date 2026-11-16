@@ -16,8 +16,9 @@ export default async function Dashboard() {
 
     const currency = session.user.defaultCurrency;
 
-    const clientCount = await prisma.client.findMany({
+    const clientDb = await prisma.client.findMany({
         where: { userId: session.user.id },
+        include: { invoices: { select: { subTotal: true, status: true } } },
     });
 
     const invoiceDb = await prisma.invoice.findMany({
@@ -37,7 +38,7 @@ export default async function Dashboard() {
                     <div className="client">
                         <p className="text-muted-foreground">Client</p>
                         <p className="font-extrabold text-[25px]">
-                            {clientCount.length}
+                            {clientDb.length}
                         </p>
                     </div>
                     <div className="draft">
@@ -66,7 +67,7 @@ export default async function Dashboard() {
                             {invoiceDb
                                 .filter((inv) => inv.status === "OVERDUE")
                                 .map((inv) => {
-                                    const status = StatusStyle[inv.status];//Set the status Style
+                                    const status = StatusStyle[inv.status]; //Set the status Style
 
                                     return (
                                         <div
@@ -112,24 +113,49 @@ export default async function Dashboard() {
                         <p className="font-medium mb-2">Top Client</p>
 
                         <div className="overflow-y-auto min-h-0 h-full scroll-none flex flex-col gap-2">
-                            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map(
-                                (key) => (
+                            {clientDb
+                                //Filter client based their invoices status
+                                .filter((client) =>
+                                    client.invoices.some(
+                                        (data) => data.status === "PAID",
+                                    ),
+                                )
+                                //Pre calculate the array total and make it array copt
+                                .map((data) => ({
+                                    ...data,
+                                    totalClientHasPaid: data.invoices.reduce(
+                                        (acc, cur) => acc + cur.subTotal,
+                                        0,
+                                    ),
+                                }))
+                                //Short based on their higher value
+                                .sort(
+                                    (a, b) =>
+                                        b.totalClientHasPaid -
+                                        a.totalClientHasPaid,
+                                )
+                                //display the data
+                                .map((data) => (
                                     <div
-                                        key={key}
+                                        key={data.id}
                                         className="h-15 flex justify-between bg-base p-2 items-center rounded-md"
                                     >
                                         <div>
                                             <h1 className="font-bold">
-                                                Acme Corp
+                                                {data.businessName}
                                             </h1>
                                             <p className="text-muted-foreground text-[14px]">
-                                                acme@mail.com
+                                                {data.email}
                                             </p>
                                         </div>
-                                        <p className="font-bold">4,345,23</p>
+                                        <p className="font-bold">
+                                            {new Intl.NumberFormat("en-US", {
+                                                style: "currency",
+                                                currency: `${currency ? currency : "USD"}`,
+                                            }).format(data.totalClientHasPaid)}
+                                        </p>
                                     </div>
-                                ),
-                            )}
+                                ))}
                         </div>
                     </div>
                 </div>
