@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, Save } from "lucide-react";
+import { Loader2, Plus, Save } from "lucide-react";
 import {
     Dialog,
     DialogContent,
@@ -15,6 +15,7 @@ import { FormProvider, useForm } from "react-hook-form";
 import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
+import toast from "react-hot-toast";
 
 const validatorSchema = z.object({
     name: z.string({
@@ -29,7 +30,7 @@ const validatorSchema = z.object({
     phone: z.string().optional(),
 });
 
-type FormData = z.infer<typeof validatorSchema>;
+export type FormData = z.infer<typeof validatorSchema>;
 
 export default function NewClient() {
     const methods = useForm<FormData>({
@@ -49,6 +50,7 @@ export default function NewClient() {
 
     const [isOpen, setIsOpen] = useState<boolean>(false);
     const [confirmation, setConfirmation] = useState<boolean>(false);
+    const [isLoading, setIsLoading] = useState<boolean>(false);
 
     // Function to prevent dialog closing if there value inside form
     const handleInteract = (open: boolean) => {
@@ -62,9 +64,20 @@ export default function NewClient() {
     };
 
     const handleAddClient = async (data: FormData) => {
-        console.log(data);
-        setIsOpen(false);
-        reset();
+        try {
+            setIsLoading(true);
+            await handleAddClient(data);
+        } catch (error) {
+            if (error instanceof Error) {
+                toast.error(error.message || "Internal server error");
+            } else {
+                toast.error(String(error));
+            }
+        } finally {
+            setIsLoading(false);
+            setIsOpen(false);
+            reset();
+        }
     };
 
     //Close and delete the form value upon execution
@@ -128,15 +141,29 @@ export default function NewClient() {
                                 <div className="flex justify-end">
                                     <button
                                         type="submit"
-                                        className="p-2 rounded-lg flex items-center gap-2 bg-primary active:scale-98"
+                                        className="p-2 rounded-lg flex items-center justify-center gap-2 bg-primary active:scale-98"
                                     >
-                                        <Save
-                                            size={14}
-                                            className="text-foreground-primary"
-                                        />
-                                        <span className="text-[14px] text-foreground-primary">
-                                            Save
-                                        </span>
+                                        {isLoading ? (
+                                            <>
+                                                <Loader2
+                                                    size={14}
+                                                    className="text-foreground-primary animate-spin"
+                                                />
+                                                <span className="text-[14px] text-foreground-primary animate-pulse">
+                                                    Saving
+                                                </span>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Save
+                                                    size={14}
+                                                    className="text-foreground-primary"
+                                                />
+                                                <span className="text-[14px] text-foreground-primary">
+                                                    Save
+                                                </span>
+                                            </>
+                                        )}
                                     </button>
                                 </div>
                             </DialogFooter>
