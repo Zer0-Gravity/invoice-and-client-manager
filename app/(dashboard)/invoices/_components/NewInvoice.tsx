@@ -19,6 +19,7 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import { authClient } from "@/lib/auth-client";
+import { formattedNumber } from "@/utils/helpers";
 import { currency } from "@/utils/json";
 import { format } from "date-fns";
 import { Percent, Plus, Trash } from "lucide-react";
@@ -112,10 +113,14 @@ export default function NewInvoice({
     const finalTotal = taxAmount + discountedPrice;
 
     //Format the final total based on the user default currency or selector
-    const formattedFinalTotal = new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: `${currencySelector ? currencySelector : defCurrency}`,
-    }).format(finalTotal);
+    const formattedNumber = (value: number) => {
+        const formatVal = new Intl.NumberFormat("en-US", {
+            style: "currency",
+            currency: `${currencySelector ? currencySelector : defCurrency}`,
+        }).format(value);
+
+        return formatVal;
+    };
 
     return (
         <div className="p-10 flex-1 overflow-hidden">
@@ -324,7 +329,7 @@ export default function NewInvoice({
                                 </button>
 
                                 <h1 className="font-semibold m-4">
-                                    {`Total: ${formattedFinalTotal}`}
+                                    {`Total: ${formattedNumber(finalTotal)}`}
                                 </h1>
                             </div>
                         </div>
@@ -492,19 +497,20 @@ export default function NewInvoice({
                         <div className="w-50 space-y-2">
                             <p className="text-[14px] text-muted-foreground flex justify-between">
                                 Sub Total
-                                <span>{subTotal}</span>
+                                <span>{formattedNumber(subTotal)}</span>
                             </p>
                             <p className="text-[14px] text-muted-foreground flex justify-between">
                                 {`Discount (${discount}%)`}{" "}
-                                <span>{discountedPrice}</span>
+                                <span>{formattedNumber(discountedPrice)}</span>
                             </p>
                             <p className="text-[14px] text-muted-foreground flex justify-between">
-                                {`Tax (${tax}%)`} <span>{taxAmount}</span>
+                                {`Tax (${tax}%)`}{" "}
+                                <span>{formattedNumber(taxAmount)}</span>
                             </p>
                             <p className="h-0.5 w-full bg-secondary" />
                             <p className="text-[14px] text-medium flex justify-between">
                                 Total
-                                <span>{finalTotal}</span>
+                                <span>{formattedNumber(finalTotal)}</span>
                             </p>
                         </div>
                     </div>
