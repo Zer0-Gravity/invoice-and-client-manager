@@ -1,6 +1,9 @@
+"use server";
+
 import { FormData } from "@/components/custom-ui/NewClient";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 
 export async function handleNewClient(data: FormData) {
@@ -25,5 +28,7 @@ export async function handleNewClient(data: FormData) {
         } else {
             console.log(String(error));
         }
+    } finally {
+        revalidatePath("/clients");
     }
 }

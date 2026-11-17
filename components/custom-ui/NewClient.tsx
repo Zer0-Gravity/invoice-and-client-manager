@@ -16,6 +16,7 @@ import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import toast from "react-hot-toast";
+import { handleNewClient } from "@/app/(dashboard)/clients/actions";
 
 const validatorSchema = z.object({
     name: z.string({
@@ -66,7 +67,7 @@ export default function NewClient() {
     const handleAddClient = async (data: FormData) => {
         try {
             setIsLoading(true);
-            await handleAddClient(data);
+            await handleNewClient(data);
         } catch (error) {
             if (error instanceof Error) {
                 toast.error(error.message || "Internal server error");
