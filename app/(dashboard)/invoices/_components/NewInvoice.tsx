@@ -300,8 +300,11 @@ export default function NewInvoice({
                             <p className="font-semibold text-[14px]">Tax</p>
                             <input
                                 type="number"
-                                value={tax}
-                                onChange={(e) => setTax(Number(e.target.value))}
+                                value={tax === 0 ? "" : tax}
+                                onChange={(e) => {
+                                    const val = e.target.value;
+                                    setTax(val === "" ? 0 : Number(val));
+                                }}
                                 placeholder="0"
                                 className="bg-input-background h-10 rounded-md border border-input-border p-2 text-[12px] w-full"
                             />
@@ -312,10 +315,11 @@ export default function NewInvoice({
                             </p>
                             <input
                                 type="number"
-                                value={discount}
-                                onChange={(e) =>
-                                    setDiscount(Number(e.target.value))
-                                }
+                                value={discount === 0 ? "" : discount}
+                                onChange={(e) => {
+                                    const val = e.target.value;
+                                    setDiscount(val === "" ? 0 : Number(val));
+                                }}
                                 placeholder="0"
                                 className="bg-input-background h-10 rounded-md border border-input-border p-2 text-[12px] w-full"
                             />
