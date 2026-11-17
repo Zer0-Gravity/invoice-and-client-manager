@@ -8,8 +8,20 @@ import { FormProvider, useForm } from "react-hook-form";
 import CLientInvoices from "./ClientInvoices";
 import { Client, Invoice } from "@/app/generated/prisma/client";
 import { columns } from "./columnDetail";
+import z from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
 
 type ClientDatabase = Client & { invoices: Invoice[] };
+
+const schema = z.object({
+    name: z.string(),
+    email: z.string().email("Invalid email address"),
+    contact: z.string().optional(),
+    phone: z.string().optional(),
+    address: z.string().optional(),
+});
+
+type Detail = z.infer<typeof schema>;
 
 interface ClientProps {
     database: ClientDatabase;
@@ -17,7 +29,16 @@ interface ClientProps {
 
 export default function ClientDetails({ database }: ClientProps) {
     const [currentTab, setCurrentTab] = useState<string>("Client");
-    const methods = useForm();
+    const methods = useForm<Detail>({
+        defaultValues: {
+            name: database.businessName ?? "",
+            email: database.email ?? "",
+            contact: database.contactName ?? "",
+            phone: database.phone ?? "",
+            address: database.address ?? "",
+        },
+        resolver: zodResolver(schema),
+    });
 
     const data = database.invoices.map((d) => ({
         id: d.id,
