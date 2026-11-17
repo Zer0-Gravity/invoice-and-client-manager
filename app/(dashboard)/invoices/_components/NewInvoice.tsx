@@ -68,6 +68,7 @@ export default function NewInvoice({
         );
     };
 
+    //Delete items in the row list
     const removeRow = (rowId: string) => {
         setRowList((prev) => prev.filter((p) => p.id !== rowId));
     };
@@ -83,11 +84,17 @@ export default function NewInvoice({
         0,
     );
 
-    //Format the subtotal based on the user default currency or selector
+    // Count discount and tax
+    const discountAmount = subTotal * (discount / 100);
+    const discountedPrice = subTotal - discountAmount;
+    const taxAmount = subTotal * (tax / 100);
+    const finalTotal = taxAmount + discountedPrice;
+
+    //Format the final total based on the user default currency or selector
     const formattedSubTotal = new Intl.NumberFormat("en-US", {
         style: "currency",
         currency: `${currencySelector ? currencySelector : defCurrency}`,
-    }).format(subTotal);
+    }).format(finalTotal);
 
     return (
         <div className="p-10 flex-1 border">
