@@ -10,7 +10,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { currency } from "@/utils/json";
-import { Plus, Trash } from "lucide-react";
+import { Percent, Plus, Trash } from "lucide-react";
 import { useState } from "react";
 
 interface ItemsRow {
@@ -97,14 +97,14 @@ export default function NewInvoice({
     }).format(finalTotal);
 
     return (
-        <div className="p-10 flex-1 border">
+        <div className="p-10 flex-1 overflow-hidden">
             <header className="flex justify-end gap-2">
                 <button>Preview</button>
                 <button>Send Invoice</button>
             </header>
 
-            <div className="flex-1 min-h-0">
-                <section className="bg-card h-full p-3 rounded-lg max-w-137.5 space-y-3 overflow-y-auto ">
+            <div className="flex-1 overflow-y-auto h-full scroll-none">
+                <section className="bg-card h-fit p-3 rounded-lg max-w-137.5 space-y-3 ">
                     <div className="space-y-2">
                         <p className="font-semibold">Billed To</p>
                         <Select
@@ -298,40 +298,53 @@ export default function NewInvoice({
                     <div className="flex gap-3">
                         <div className="flex-1 space-y-2">
                             <p className="font-semibold text-[14px]">Tax</p>
-                            <input
-                                type="number"
-                                value={tax === 0 ? "" : tax}
-                                onChange={(e) => {
-                                    const val = e.target.value;
-                                    setTax(val === "" ? 0 : Number(val));
-                                }}
-                                placeholder="0"
-                                className="bg-input-background h-10 rounded-md border border-input-border p-2 text-[12px] w-full"
-                            />
+                            <div className="relative">
+                                <input
+                                    type="number"
+                                    value={tax === 0 ? "" : tax}
+                                    onChange={(e) => {
+                                        const val = e.target.value;
+                                        setTax(val === "" ? 0 : Number(val));
+                                    }}
+                                    placeholder="0"
+                                    className="bg-input-background h-10 rounded-md border border-input-border p-2 text-[12px] w-full"
+                                />
+                                <Percent
+                                    size={14}
+                                    className="absolute right-4 top-1/2 -translate-y-1/2"
+                                />
+                            </div>
                         </div>
                         <div className="flex-1 space-y-2">
                             <p className="font-semibold text-[14px]">
                                 Discount
                             </p>
-                            <input
-                                type="number"
-                                value={discount === 0 ? "" : discount}
-                                onChange={(e) => {
-                                    const val = e.target.value;
-                                    setDiscount(val === "" ? 0 : Number(val));
-                                }}
-                                placeholder="0"
-                                className="bg-input-background h-10 rounded-md border border-input-border p-2 text-[12px] w-full"
-                            />
+                            <div className="relative">
+                                <input
+                                    type="number"
+                                    value={discount === 0 ? "" : discount}
+                                    onChange={(e) => {
+                                        const val = e.target.value;
+                                        setDiscount(
+                                            val === "" ? 0 : Number(val),
+                                        );
+                                    }}
+                                    placeholder="0"
+                                    className="bg-input-background h-10 rounded-md border border-input-border p-2 text-[12px] w-full"
+                                />
+                                <Percent
+                                    size={14}
+                                    className="absolute right-4 top-1/2 -translate-y-1/2"
+                                />
+                            </div>
                         </div>
                     </div>
 
                     <div className="space-y-2">
                         <p className="font-semibold text-[14px]">Notes</p>
                         <textarea
-                            name=""
-                            id=""
-                            className="bg-input-background p-2 w-full rounded-lg border-input-border"
+                            className="bg-input-background p-2 w-full text-[14px] rounded-lg border-input-border"
+                            placeholder="Notes"
                         />
                     </div>
                 </section>
