@@ -19,7 +19,6 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import { authClient } from "@/lib/auth-client";
-import { formattedNumber } from "@/utils/helpers";
 import { currency } from "@/utils/json";
 import { format } from "date-fns";
 import { Percent, Plus, Trash } from "lucide-react";

@@ -8,6 +8,8 @@ import {
 } from "@tanstack/react-table";
 import { format } from "date-fns";
 import { updateStatus } from "../actions";
+import { formattedNumber } from "@/utils/helpers";
+import { StatusStyle } from "@/utils/json";
 
 export interface ClientColumnProps {
     id: string;
@@ -59,9 +61,31 @@ export const columns = columnHelper.columns([
     }),
     columnHelper.accessor("value", {
         header: () => <p>Total</p>,
+        cell: ({ row }) => formattedNumber(row.original.value),
     }),
     columnHelper.accessor("status", {
         header: () => <p>Status</p>,
+        cell: ({ row }) => {
+            const status = StatusStyle[row.original.status];
+
+            return (
+                <div
+                    style={{
+                        backgroundColor: `${status.color}50`,
+                        borderRadius: 100,
+                        borderColor: `${status.color}`,
+                    }}
+                    className="w-fit px-3 py-1 border"
+                >
+                    <p
+                        style={{ color: `${status.color}`, fontSize: 12 }}
+                        className="font-bold"
+                    >
+                        {status.label}
+                    </p>
+                </div>
+            );
+        },
         filterFn: filterFn_equalsString,
     }),
     columnHelper.display({
@@ -70,8 +94,12 @@ export const columns = columnHelper.columns([
         cell: ({ row }) => (
             <div className="flex gap-3 items-center">
                 <button
+                    disabled={
+                        row.original.status === "PAID" ||
+                        row.original.status === "DRAFT"
+                    }
                     onClick={() => updateStatus(row.original.id)}
-                    className="p-2 bg-secondary text-foreground-secondary rounded-lg text-[12px] active:scale-98"
+                    className="p-2 bg-secondary text-foreground-secondary rounded-lg text-[12px] active:scale-98 disabled:opacity-50"
                 >
                     Mark as Paid
                 </button>
