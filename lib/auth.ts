@@ -13,6 +13,7 @@ export const auth = betterAuth({
             firstName: { type: "string", required: false },
             lastName: { type: "string", required: false },
             defaultCurrency: { type: "string", required: false },
+            businessName: { type: "string", required: false },
         },
     },
 

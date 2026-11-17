@@ -1,7 +1,7 @@
 "use client";
 
 import { Client } from "@/app/generated/prisma/client";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
     Select,
     SelectContent,
@@ -9,9 +9,21 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
+import {
+    Table,
+    TableBody,
+    TableCaption,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from "@/components/ui/table";
+import { authClient } from "@/lib/auth-client";
 import { currency } from "@/utils/json";
+import { format } from "date-fns";
 import { Percent, Plus, Trash } from "lucide-react";
 import { useState } from "react";
+import toast from "react-hot-toast";
 
 interface ItemsRow {
     id: string;
@@ -39,8 +51,17 @@ export default function NewInvoice({
     const [selectedClientId, setSelectedCLientId] = useState<string>("");
     const [rowList, setRowList] = useState<ItemsRow[]>([createEmptyRow()]);
     const [currencySelector, setCurrencySelector] = useState<string>("");
+    const [dueDate, setDueDate] = useState<string>("");
+    const [dateIssued, setDateIssued] = useState<string>("");
     const [tax, setTax] = useState<number>(0);
     const [discount, setDiscount] = useState<number>(0);
+
+    const { data: user, error } = authClient.useSession();
+
+    if (error) {
+        toast.error(error.message);
+        return;
+    }
 
     const addRow = () => {
         setRowList((prev) => [...prev, createEmptyRow()]);
@@ -91,7 +112,7 @@ export default function NewInvoice({
     const finalTotal = taxAmount + discountedPrice;
 
     //Format the final total based on the user default currency or selector
-    const formattedSubTotal = new Intl.NumberFormat("en-US", {
+    const formattedFinalTotal = new Intl.NumberFormat("en-US", {
         style: "currency",
         currency: `${currencySelector ? currencySelector : defCurrency}`,
     }).format(finalTotal);
@@ -103,8 +124,9 @@ export default function NewInvoice({
                 <button>Send Invoice</button>
             </header>
 
-            <div className="flex-1 overflow-y-auto h-full scroll-none">
-                <section className="bg-card h-fit p-3 rounded-lg max-w-137.5 space-y-3 ">
+            <div className="flex-1 flex gap-5 overflow-y-auto h-full scroll-none">
+                {/* Form Card */}
+                <section className="bg-card h-fit p-3 rounded-lg w-137.5 space-y-3 ">
                     <div className="space-y-2">
                         <p className="font-semibold">Billed To</p>
                         <Select
@@ -170,6 +192,20 @@ export default function NewInvoice({
                             </p>
                             <input
                                 type="date"
+                                value={dueDate}
+                                onChange={(e) => setDueDate(e.target.value)}
+                                className="h-12 bg-input-background p-2 rounded-lg border border-input-border text-[14px] w-full"
+                            />
+                        </div>
+
+                        <div className="space-y-2 flex-1">
+                            <p className="font-semibold text-[14px]">
+                                Date Issued
+                            </p>
+                            <input
+                                type="date"
+                                value={dateIssued}
+                                onChange={(e) => setDateIssued(e.target.value)}
                                 className="h-12 bg-input-background p-2 rounded-lg border border-input-border text-[14px] w-full"
                             />
                         </div>
@@ -220,7 +256,7 @@ export default function NewInvoice({
                                 return (
                                     <div
                                         key={index}
-                                        className="flex rounded-b-xl p-2 w-full justify-around"
+                                        className="flex rounded-b-xl p-2 gap-2 w-full justify-around"
                                     >
                                         <input
                                             type="text"
@@ -288,7 +324,7 @@ export default function NewInvoice({
                                 </button>
 
                                 <h1 className="font-semibold m-4">
-                                    {`Total: ${formattedSubTotal}`}
+                                    {`Total: ${formattedFinalTotal}`}
                                 </h1>
                             </div>
                         </div>
@@ -345,6 +381,140 @@ export default function NewInvoice({
                         <textarea
                             className="bg-input-background p-2 w-full text-[14px] rounded-lg border-input-border"
                             placeholder="Notes"
+                        />
+                    </div>
+                </section>
+
+                {/* Preview Card */}
+                <section className="bg-card h-fit p-3 rounded-lg w-137.5 flex flex-col gap-5">
+                    <div className="flex justify-between">
+                        <div className="flex gap-2 items-center">
+                            <Avatar className="size-10">
+                                <AvatarImage src={user?.user.image ?? ""} />
+                                <AvatarFallback>
+                                    {(user?.user.firstName?.charAt(0) ?? "") +
+                                        (user?.user.lastName?.charAt(0) ?? "")}
+                                </AvatarFallback>
+                            </Avatar>
+                            <div>
+                                <h1 className="font-bold">Invoices number</h1>
+                                <p className="text-muted-foreground text-[14px]">
+                                    INV-001
+                                </p>
+                            </div>
+                        </div>
+                        <div>
+                            <h1 className="font-bold">{`${user?.user.firstName} ${user?.user.lastName}`}</h1>
+                            <p className="text-muted-foreground text-[14px]">
+                                {user?.user.email}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="bg-primary h-0.5 w-full" />
+
+                    <div className="flex justify-between">
+                        <div>
+                            <p className="font-medium text-muted-foreground text-[14px]">
+                                Billed to
+                            </p>
+                            <div>
+                                <h1 className="font-bold">
+                                    {selectedClient?.businessName}
+                                </h1>
+                                <p className="text-[14px] text-muted-foreground">
+                                    {selectedClient?.email}
+                                </p>
+                                <p className="text-[14px] text-muted-foreground">
+                                    {selectedClient?.address}
+                                </p>
+                            </div>
+                        </div>
+                        <div>
+                            <p className="font-medium text-muted-foreground text-[14px]">
+                                Bill from
+                            </p>
+                            <div>
+                                <h1 className="font-bold">
+                                    {user?.user.businessName}
+                                </h1>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                        <p className="text-[14px] text-muted-foreground">
+                            Due date:{" "}
+                            <span className="font-semibold text-foreground">
+                                {dueDate && format(dueDate, "PPP")}
+                            </span>
+                        </p>
+                        <p className="text-[14px] text-muted-foreground">
+                            Date issued:{" "}
+                            <span className="font-semibold text-foreground">
+                                {dateIssued
+                                    ? format(dateIssued, "PPP")
+                                    : format(new Date(), "PPP")}
+                            </span>
+                        </p>
+                    </div>
+
+                    <Table className="bg-base rounded-lg border-input-border">
+                        <TableCaption>A list of your order detail</TableCaption>
+                        <TableHeader>
+                            <TableRow className="border-input-border">
+                                <TableHead className="text-muted-foreground">
+                                    Item
+                                </TableHead>
+                                <TableHead className="text-muted-foreground">
+                                    Qty
+                                </TableHead>
+                                <TableHead className="text-muted-foreground">
+                                    Price
+                                </TableHead>
+                                <TableHead className="text-muted-foreground">
+                                    Total
+                                </TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {rowList.map((data) => (
+                                <TableRow key={data.id} className="border-none">
+                                    <TableCell>{data.detail}</TableCell>
+                                    <TableCell>{data.quantity}</TableCell>
+                                    <TableCell>{data.price}</TableCell>
+                                    <TableCell>{data.total}</TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+
+                    <div className="flex justify-end">
+                        <div className="w-50 space-y-2">
+                            <p className="text-[14px] text-muted-foreground flex justify-between">
+                                Sub Total
+                                <span>{subTotal}</span>
+                            </p>
+                            <p className="text-[14px] text-muted-foreground flex justify-between">
+                                {`Discount (${discount}%)`}{" "}
+                                <span>{discountedPrice}</span>
+                            </p>
+                            <p className="text-[14px] text-muted-foreground flex justify-between">
+                                {`Tax (${tax}%)`} <span>{taxAmount}</span>
+                            </p>
+                            <p className="h-0.5 w-full bg-secondary" />
+                            <p className="text-[14px] text-medium flex justify-between">
+                                Total
+                                <span>{finalTotal}</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="h-0.5 bg-primary" />
+                    <div className="space-y-3">
+                        <h1 className="text-[14px]">Additional Note : </h1>
+                        <textarea
+                            readOnly
+                            className="w-full h-fit min-h-15 bg-base resize-none rounded-lg pointer-events-none"
                         />
                     </div>
                 </section>
