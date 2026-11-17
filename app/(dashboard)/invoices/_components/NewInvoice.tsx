@@ -56,6 +56,7 @@ export default function NewInvoice({
     const [dateIssued, setDateIssued] = useState<string>("");
     const [tax, setTax] = useState<number>(0);
     const [discount, setDiscount] = useState<number>(0);
+    const [note, setNote] = useState<string>("");
 
     const { data: user, error } = authClient.useSession();
 
@@ -381,9 +382,12 @@ export default function NewInvoice({
                         </div>
                     </div>
 
+                    {/* Note Section */}
                     <div className="space-y-2">
                         <p className="font-semibold text-[14px]">Notes</p>
                         <textarea
+                            value={note}
+                            onChange={(e) => setNote(e.target.value)}
                             className="bg-input-background p-2 w-full text-[14px] rounded-lg border-input-border"
                             placeholder="Notes"
                         />
@@ -518,10 +522,9 @@ export default function NewInvoice({
                     <div className="h-0.5 bg-primary" />
                     <div className="space-y-3">
                         <h1 className="text-[14px]">Additional Note : </h1>
-                        <textarea
-                            readOnly
-                            className="w-full h-fit min-h-15 bg-base resize-none rounded-lg pointer-events-none"
-                        />
+                        <pre className="w-full h-auto min-h-15 bg-base resize-none rounded-lg pointer-events-none p-2 text-[14px]">
+                            {note}
+                        </pre>
                     </div>
                 </section>
             </div>
