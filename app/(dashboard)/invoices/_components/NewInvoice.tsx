@@ -132,7 +132,7 @@ export default function NewInvoice({
 
             <div className="flex-1 flex gap-5 overflow-y-auto h-full scroll-none">
                 {/* Form Card */}
-                <section className="bg-card h-fit p-3 rounded-lg w-137.5 space-y-3 ">
+                <section className="bg-card h-fit p-3 rounded-lg w-full space-y-3 ">
                     <div className="space-y-2">
                         <p className="font-semibold">Billed To</p>
                         <Select
@@ -251,88 +251,113 @@ export default function NewInvoice({
                         <p className="font-semibold text-[14px]">
                             Items Detail
                         </p>
-                        <div className="bg-base rounded-2xl border border-background-sidebar">
-                            <div className="flex text-[13px] p-2 text-muted-foreground w-full justify-around">
-                                <p className="w-40">Item</p>
-                                <p className="w-13.75">QTY</p>
-                                <p className="w-32.5">Price</p>
-                                <p className="w-25">Total</p>
-                            </div>
-                            {rowList.map((row, index) => {
-                                return (
-                                    <div
+                        <Table className="bg-base rounded-xl border border-background-sidebar">
+                            <TableHeader>
+                                <TableRow className="border-input-border">
+                                    <TableHead className="text-[14px] text-muted-foreground">
+                                        Item
+                                    </TableHead>
+                                    <TableHead className="w-16 text-[14px] text-muted-foreground">
+                                        QTY
+                                    </TableHead>
+                                    <TableHead className="w-32 text-[14px] text-muted-foreground">
+                                        Price
+                                    </TableHead>
+                                    <TableHead className="w-28 text-[14px] text-muted-foreground">
+                                        Total
+                                    </TableHead>
+                                    <TableHead className="w-10 text-[14px] text-muted-foreground">
+                                        <Trash color="red" size={14} />
+                                    </TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {rowList.map((row, index) => (
+                                    <TableRow
                                         key={index}
-                                        className="flex rounded-b-xl p-2 gap-2 w-full justify-around"
+                                        className="border-none p-10"
                                     >
-                                        <input
-                                            type="text"
-                                            value={row.detail}
-                                            onChange={(e) =>
-                                                updateField(
-                                                    row.id,
-                                                    "detail",
-                                                    e.target.value,
-                                                )
-                                            }
-                                            className="bg-input-background h-10 w-40 rounded-md border border-input-border p-2 text-[12px]"
-                                            placeholder="Item detail"
-                                        />
-                                        <input
-                                            type="number"
-                                            value={row.quantity}
-                                            onChange={(e) =>
-                                                updateField(
-                                                    row.id,
-                                                    "quantity",
-                                                    e.target.value,
-                                                )
-                                            }
-                                            className="bg-input-background h-10 w-13.75 rounded-md border border-input-border p-2 text-[12px]"
-                                            placeholder="0"
-                                        />
-                                        <input
-                                            type="number"
-                                            value={row.price}
-                                            onChange={(e) =>
-                                                updateField(
-                                                    row.id,
-                                                    "price",
-                                                    e.target.value,
-                                                )
-                                            }
-                                            className="bg-input-background h-10 w-32.5 rounded-md border border-input-border p-2 text-[12px]"
-                                            placeholder="0"
-                                        />
-                                        <input
-                                            type="number"
-                                            value={row.total}
-                                            className="bg-input-background h-10 w-25 rounded-md border border-input-border p-2 text-[12px]"
-                                            placeholder="0"
-                                            readOnly
-                                        />
-                                        <button
-                                            onClick={() => removeRow(row.id)}
-                                        >
-                                            <Trash size={16} color="red" />
-                                        </button>
-                                    </div>
-                                );
-                            })}
-                            <div className="flex justify-between items-center">
-                                <button
-                                    onClick={addRow}
-                                    className="flex gap-2 items-center p-1.5 bg-primary text-foreground-primary rounded-md m-2 active:scale-98"
-                                >
-                                    <Plus size={16} />
-                                    <span className="text-[14px]">
-                                        Add Item
-                                    </span>
-                                </button>
+                                        <TableCell>
+                                            <input
+                                                type="text"
+                                                value={row.detail}
+                                                onChange={(e) =>
+                                                    updateField(
+                                                        row.id,
+                                                        "detail",
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                className="bg-input-background h-10 w-full rounded-md border border-input-border p-2 text-[12px]"
+                                                placeholder="Item detail"
+                                            />
+                                        </TableCell>
+                                        <TableCell>
+                                            <input
+                                                type="number"
+                                                value={row.quantity}
+                                                onChange={(e) =>
+                                                    updateField(
+                                                        row.id,
+                                                        "quantity",
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                className="bg-input-background h-10 w-full rounded-md border border-input-border p-2 text-[12px]"
+                                                placeholder="0"
+                                            />
+                                        </TableCell>
+                                        <TableCell>
+                                            <input
+                                                type="number"
+                                                value={row.price}
+                                                onChange={(e) =>
+                                                    updateField(
+                                                        row.id,
+                                                        "price",
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                className="bg-input-background h-10 w-full rounded-md border border-input-border p-2 text-[12px]"
+                                                placeholder="0"
+                                            />
+                                        </TableCell>
+                                        <TableCell>
+                                            <input
+                                                type="number"
+                                                disabled
+                                                value={row.total}
+                                                className="bg-input-background h-10 w-full rounded-md border border-input-border p-2 text-[12px]"
+                                                placeholder="0"
+                                                readOnly
+                                            />
+                                        </TableCell>
+                                        <TableCell>
+                                            <button
+                                                onClick={() =>
+                                                    removeRow(row.id)
+                                                }
+                                                className="hover:scale-105 active:scale-98"
+                                            >
+                                                <Trash size={16} color="red" />
+                                            </button>
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                        <div className="flex justify-between items-center">
+                            <button
+                                onClick={addRow}
+                                className="flex gap-2 items-center p-1.5 bg-primary text-foreground-primary rounded-md m-2 active:scale-98"
+                            >
+                                <Plus size={16} />
+                                <span className="text-[14px]">Add Item</span>
+                            </button>
 
-                                <h1 className="font-semibold m-4">
-                                    {`Total: ${formattedNumber(finalTotal)}`}
-                                </h1>
-                            </div>
+                            <h1 className="font-semibold m-4">
+                                {`Total: ${formattedNumber(finalTotal)}`}
+                            </h1>
                         </div>
                     </div>
 
@@ -395,7 +420,7 @@ export default function NewInvoice({
                 </section>
 
                 {/* Preview Card */}
-                <section className="bg-card h-fit p-3 rounded-lg w-137.5 flex flex-col gap-5">
+                <section className="bg-card h-fit p-3 rounded-lg min-w-137.5 flex flex-col gap-5">
                     <div className="flex justify-between">
                         <div className="flex gap-2 items-center">
                             <Avatar className="size-10">
