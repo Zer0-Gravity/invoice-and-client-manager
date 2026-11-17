@@ -9,6 +9,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import {
     Table,
     TableBody,
@@ -21,7 +22,7 @@ import {
 import { authClient } from "@/lib/auth-client";
 import { currency } from "@/utils/json";
 import { format } from "date-fns";
-import { Percent, Plus, Trash } from "lucide-react";
+import { FilePenLine, Percent, Plus, Send, Trash } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
@@ -56,6 +57,7 @@ export default function NewInvoice({
     const [tax, setTax] = useState<number>(0);
     const [discount, setDiscount] = useState<number>(0);
     const [note, setNote] = useState<string>("");
+    const [preview, setPreview] = useState<boolean>(false);
 
     const { data: user, error } = authClient.useSession();
 
@@ -124,9 +126,24 @@ export default function NewInvoice({
 
     return (
         <div className="p-10 flex-1 overflow-hidden">
-            <header className="flex justify-end gap-2">
-                <button>Preview</button>
-                <button>Send Invoice</button>
+            <header className="flex justify-between gap-2 p-2 mb-5">
+                <div className="flex gap-2 items-center">
+                    <Switch
+                        checked={preview}
+                        onCheckedChange={() => setPreview(!preview)}
+                    />
+                    <p className="text-[14px]">Preview</p>
+                </div>
+                <div className="flex gap-2">
+                    <button className="px-2.5 py-1.5 rounded-full text-[14px] bg-secondary text-foreground-secondary flex gap-2 items-center active:scale-98">
+                        <FilePenLine size={14} />
+                        <span>Save to Draft</span>
+                    </button>
+                    <button className="px-2.5 py-1.5 rounded-full text-[14px] bg-primary text-foreground-primary flex gap-2 items-center active:scale-98">
+                        <Send size={14} />
+                        <span>Send Invoice</span>
+                    </button>
+                </div>
             </header>
 
             <div className="flex-1 flex gap-5 overflow-y-auto h-full scroll-none">
@@ -419,138 +436,151 @@ export default function NewInvoice({
                 </section>
 
                 {/* Preview Card */}
-                <section className="bg-card h-fit p-3 rounded-lg min-w-137.5 flex flex-col gap-5">
-                    <div className="flex justify-between">
-                        <div className="flex gap-2 items-center">
-                            <Avatar className="size-10">
-                                <AvatarImage src={user?.user.image ?? ""} />
-                                <AvatarFallback>
-                                    {(user?.user.firstName?.charAt(0) ?? "") +
-                                        (user?.user.lastName?.charAt(0) ?? "")}
-                                </AvatarFallback>
-                            </Avatar>
+                {preview && (
+                    <section className="bg-card h-fit p-3 rounded-lg min-w-137.5 flex flex-col gap-5">
+                        <div className="flex justify-between">
+                            <div className="flex gap-2 items-center">
+                                <Avatar className="size-10">
+                                    <AvatarImage src={user?.user.image ?? ""} />
+                                    <AvatarFallback>
+                                        {(user?.user.firstName?.charAt(0) ??
+                                            "") +
+                                            (user?.user.lastName?.charAt(0) ??
+                                                "")}
+                                    </AvatarFallback>
+                                </Avatar>
+                                <div>
+                                    <h1 className="font-bold">
+                                        Invoices number
+                                    </h1>
+                                    <p className="text-muted-foreground text-[14px]">
+                                        INV-001
+                                    </p>
+                                </div>
+                            </div>
                             <div>
-                                <h1 className="font-bold">Invoices number</h1>
+                                <h1 className="font-bold">{`${user?.user.firstName} ${user?.user.lastName}`}</h1>
                                 <p className="text-muted-foreground text-[14px]">
-                                    INV-001
+                                    {user?.user.email}
                                 </p>
                             </div>
                         </div>
-                        <div>
-                            <h1 className="font-bold">{`${user?.user.firstName} ${user?.user.lastName}`}</h1>
-                            <p className="text-muted-foreground text-[14px]">
-                                {user?.user.email}
-                            </p>
-                        </div>
-                    </div>
 
-                    <div className="bg-primary h-0.5 w-full" />
+                        <div className="bg-primary h-0.5 w-full" />
 
-                    <div className="flex justify-between">
-                        <div>
-                            <p className="font-medium text-muted-foreground text-[14px]">
-                                Billed to
-                            </p>
+                        <div className="flex justify-between">
                             <div>
-                                <h1 className="font-bold">
-                                    {selectedClient?.businessName}
-                                </h1>
-                                <p className="text-[14px] text-muted-foreground">
-                                    {selectedClient?.email}
+                                <p className="font-medium text-muted-foreground text-[14px]">
+                                    Billed to
                                 </p>
-                                <p className="text-[14px] text-muted-foreground">
-                                    {selectedClient?.address}
-                                </p>
+                                <div>
+                                    <h1 className="font-bold">
+                                        {selectedClient?.businessName}
+                                    </h1>
+                                    <p className="text-[14px] text-muted-foreground">
+                                        {selectedClient?.email}
+                                    </p>
+                                    <p className="text-[14px] text-muted-foreground">
+                                        {selectedClient?.address}
+                                    </p>
+                                </div>
                             </div>
-                        </div>
-                        <div>
-                            <p className="font-medium text-muted-foreground text-[14px]">
-                                Bill from
-                            </p>
                             <div>
-                                <h1 className="font-bold">
-                                    {user?.user.businessName}
-                                </h1>
+                                <p className="font-medium text-muted-foreground text-[14px]">
+                                    Bill from
+                                </p>
+                                <div>
+                                    <h1 className="font-bold">
+                                        {user?.user.businessName}
+                                    </h1>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <div className="flex justify-between gap-2">
-                        <p className="text-[14px] text-muted-foreground">
-                            Due date:{" "}
-                            <span className="font-semibold text-foreground">
-                                {dueDate && format(dueDate, "PPP")}
-                            </span>
-                        </p>
-                        <p className="text-[14px] text-muted-foreground">
-                            Date issued:{" "}
-                            <span className="font-semibold text-foreground">
-                                {dateIssued
-                                    ? format(dateIssued, "PPP")
-                                    : format(new Date(), "PPP")}
-                            </span>
-                        </p>
-                    </div>
+                        <div className="flex justify-between gap-2">
+                            <p className="text-[14px] text-muted-foreground">
+                                Due date:{" "}
+                                <span className="font-semibold text-foreground">
+                                    {dueDate && format(dueDate, "PPP")}
+                                </span>
+                            </p>
+                            <p className="text-[14px] text-muted-foreground">
+                                Date issued:{" "}
+                                <span className="font-semibold text-foreground">
+                                    {dateIssued
+                                        ? format(dateIssued, "PPP")
+                                        : format(new Date(), "PPP")}
+                                </span>
+                            </p>
+                        </div>
 
-                    <Table className="bg-base rounded-lg border-input-border">
-                        <TableCaption>A list of your order detail</TableCaption>
-                        <TableHeader>
-                            <TableRow className="border-input-border">
-                                <TableHead className="text-muted-foreground">
-                                    Item
-                                </TableHead>
-                                <TableHead className="text-muted-foreground">
-                                    Qty
-                                </TableHead>
-                                <TableHead className="text-muted-foreground">
-                                    Price
-                                </TableHead>
-                                <TableHead className="text-muted-foreground">
-                                    Total
-                                </TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {rowList.map((data) => (
-                                <TableRow key={data.id} className="border-none">
-                                    <TableCell>{data.detail}</TableCell>
-                                    <TableCell>{data.quantity}</TableCell>
-                                    <TableCell>{data.price}</TableCell>
-                                    <TableCell>{data.total}</TableCell>
+                        <Table className="bg-base rounded-lg border-input-border">
+                            <TableCaption>
+                                A list of your order detail
+                            </TableCaption>
+                            <TableHeader>
+                                <TableRow className="border-input-border">
+                                    <TableHead className="text-muted-foreground">
+                                        Item
+                                    </TableHead>
+                                    <TableHead className="text-muted-foreground">
+                                        Qty
+                                    </TableHead>
+                                    <TableHead className="text-muted-foreground">
+                                        Price
+                                    </TableHead>
+                                    <TableHead className="text-muted-foreground">
+                                        Total
+                                    </TableHead>
                                 </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
+                            </TableHeader>
+                            <TableBody>
+                                {rowList.map((data) => (
+                                    <TableRow
+                                        key={data.id}
+                                        className="border-none"
+                                    >
+                                        <TableCell>{data.detail}</TableCell>
+                                        <TableCell>{data.quantity}</TableCell>
+                                        <TableCell>{data.price}</TableCell>
+                                        <TableCell>{data.total}</TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
 
-                    <div className="flex justify-end">
-                        <div className="w-50 space-y-2">
-                            <p className="text-[14px] text-muted-foreground flex justify-between">
-                                Sub Total
-                                <span>{formattedNumber(subTotal)}</span>
-                            </p>
-                            <p className="text-[14px] text-muted-foreground flex justify-between">
-                                {`Discount (${discount}%)`}{" "}
-                                <span>{formattedNumber(discountedPrice)}</span>
-                            </p>
-                            <p className="text-[14px] text-muted-foreground flex justify-between">
-                                {`Tax (${tax}%)`}{" "}
-                                <span>{formattedNumber(taxAmount)}</span>
-                            </p>
-                            <p className="h-0.5 w-full bg-secondary" />
-                            <p className="text-[14px] text-medium flex justify-between">
-                                Total
-                                <span>{formattedNumber(finalTotal)}</span>
-                            </p>
+                        <div className="flex justify-end">
+                            <div className="w-50 space-y-2">
+                                <p className="text-[14px] text-muted-foreground flex justify-between">
+                                    Sub Total
+                                    <span>{formattedNumber(subTotal)}</span>
+                                </p>
+                                <p className="text-[14px] text-muted-foreground flex justify-between">
+                                    {`Discount (${discount}%)`}{" "}
+                                    <span>
+                                        {formattedNumber(discountedPrice)}
+                                    </span>
+                                </p>
+                                <p className="text-[14px] text-muted-foreground flex justify-between">
+                                    {`Tax (${tax}%)`}{" "}
+                                    <span>{formattedNumber(taxAmount)}</span>
+                                </p>
+                                <p className="h-0.5 w-full bg-secondary" />
+                                <p className="text-[14px] text-medium flex justify-between">
+                                    Total
+                                    <span>{formattedNumber(finalTotal)}</span>
+                                </p>
+                            </div>
                         </div>
-                    </div>
 
-                    <div className="h-0.5 bg-primary" />
-                    <div className="space-y-3">
-                        <h1 className="text-[14px]">Additional Note : </h1>
-                        <pre className="w-full h-auto min-h-15 bg-base resize-none rounded-lg pointer-events-none p-2 text-[14px]">
-                            {note}
-                        </pre>
-                    </div>
-                </section>
+                        <div className="h-0.5 bg-primary" />
+                        <div className="space-y-3">
+                            <h1 className="text-[14px]">Additional Note : </h1>
+                            <pre className="w-full h-auto min-h-15 bg-base resize-none rounded-lg pointer-events-none p-2 text-[14px]">
+                                {note}
+                            </pre>
+                        </div>
+                    </section>
+                )}
             </div>
         </div>
     );
