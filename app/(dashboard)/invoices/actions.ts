@@ -72,7 +72,9 @@ export async function sendInvoice(
                 clientName: client?.businessName,
                 clientEmail: client.email,
                 clientAddress: client.address ?? "",
-                currency: currencySelect,
+                currency: currencySelect
+                    ? currencySelect
+                    : (session.user.defaultCurrency ?? ""),
                 status: "SENT",
                 clientId,
                 tax,
