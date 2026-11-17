@@ -26,7 +26,7 @@ import { FilePenLine, Percent, Plus, Send, Trash } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
-interface ItemsRow {
+export interface ItemsRow {
     id: string;
     detail: string;
     quantity: string;
@@ -126,7 +126,7 @@ export default function NewInvoice({
 
     return (
         <div className="p-10 flex-1 overflow-hidden">
-            <header className="flex justify-between gap-2 p-2 mb-5">
+            <header className="flex justify-between gap-2 p-2">
                 <div className="flex gap-2 items-center">
                     <Switch
                         checked={preview}
