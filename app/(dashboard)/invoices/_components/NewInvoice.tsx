@@ -116,7 +116,7 @@ export default function NewInvoice({
     // Count discount and tax
     const discountAmount = subTotal * (discount / 100);
     const discountedPrice = subTotal - discountAmount;
-    const taxAmount = subTotal * (tax / 100);
+    const taxAmount = discountedPrice * (tax / 100);
     const finalTotal = taxAmount + discountedPrice;
 
     //Format the final total based on the user default currency or selector
