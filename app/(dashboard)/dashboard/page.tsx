@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 import prisma from "@/lib/prisma";
 import { format } from "date-fns";
 import { StatusStyle } from "@/utils/json";
+import { StatusInvoice } from "@/app/generated/prisma/client";
 
 export const instant = false;
 
@@ -102,12 +103,27 @@ export default async function Dashboard() {
         revenue: Math.round(monthlyTotal[i]),
     }));
 
+    const statusCount = await prisma.invoice.groupBy({
+        by: ["status"],
+        where: { userId: session.user.id },
+        _count: { status: true },
+    });
+
+    const countMapStatus = Object.fromEntries(
+        statusCount.map((s) => [s.status, s._count.status]),
+    );
+
+    const barChartData = Object.values(StatusInvoice).map((status) => ({
+        status,
+        value: countMapStatus[status] ?? 0,
+    }));
+
     return (
         <PageWrapper>
             <section className="p-5 flex h-full justify-center overflow-y-auto scroll-none">
                 <div className="dash-grid h-full">
                     <LineChartComp data={chartData} currency={currency} />
-                    <BarChartComp />
+                    <BarChartComp data={barChartData} />
                     <div className="client">
                         <p className="text-muted-foreground">Client</p>
                         <p className="font-extrabold text-[25px]">

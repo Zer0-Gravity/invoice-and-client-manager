@@ -7,23 +7,21 @@ import {
 } from "@/components/ui/chart";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
-export default function BarChartComp() {
+interface PropsData {
+    data: { status: string; value: number }[];
+}
+
+export default function BarChartComp({ data }: PropsData) {
     const chartConfig = {
         paid: { status: "Paid", color: "#6f6fe8" },
         sent: { status: "Sent", color: "#54c5ae" },
         overdue: { status: "Overdue", color: "#ff8f85" },
     };
 
-    const chartData = [
-        { status: "Paid", value: 186 },
-        { status: "Sent", value: 305 },
-        { status: "Overdue", value: 237 },
-    ];
-
     return (
         <div className="rounded-xl pie">
             <ChartContainer config={chartConfig} className="p-3 h-full w-full ">
-                <BarChart data={chartData}>
+                <BarChart data={data}>
                     <CartesianGrid strokeDasharray="3,3" />
                     <defs>
                         <linearGradient
@@ -68,7 +66,6 @@ export default function BarChartComp() {
                         cursor={{ fill: "rgba(255,255,255,0.05)" }}
                         content={
                             <ChartTooltipContent
-                                hideLabel
                                 indicator="dot"
                                 className="bg-card text-foreground"
                             />

@@ -5,14 +5,7 @@ import {
     ChartTooltip,
     ChartTooltipContent,
 } from "@/components/ui/chart";
-import {
-    Area,
-    AreaChart,
-    CartesianGrid,
-    Tooltip,
-    XAxis,
-    YAxis,
-} from "recharts";
+import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 interface PropsData {
     month: string;
@@ -31,8 +24,6 @@ export default function LineChartComp({ data, currency }: PropsLineChart) {
             color: "#df6035",
         },
     };
-
-    console.log(data);
 
     return (
         <div className="rounded-xl line-chart">
