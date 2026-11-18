@@ -7,6 +7,7 @@ import prisma from "@/lib/prisma";
 import { format } from "date-fns";
 import { StatusStyle } from "@/utils/json";
 import { StatusInvoice } from "@/app/generated/prisma/client";
+import { PackageOpen } from "lucide-react";
 
 export const instant = false;
 
@@ -35,7 +36,7 @@ export default async function Dashboard() {
     });
 
     const invoiceDb = await prisma.invoice.findMany({
-        where: { userId: session.user.id },
+        where: { userId: session.user.id, status: "OVERDUE" },
     });
 
     //Get exchange rate from frankfurter api
@@ -163,9 +164,8 @@ export default async function Dashboard() {
                         <p className="font-medium mb-3">Need Attention</p>
 
                         <div className="overflow-y-auto min-h-0 h-full flex flex-col gap-2 scroll-none">
-                            {invoiceDb
-                                .filter((inv) => inv.status === "OVERDUE")
-                                .map((inv) => {
+                            {invoiceDb.length !== 0 ? (
+                                invoiceDb.map((inv) => {
                                     const status = StatusStyle[inv.status]; //Set the status Style
 
                                     return (
@@ -205,7 +205,13 @@ export default async function Dashboard() {
                                             </p>
                                         </div>
                                     );
-                                })}
+                                })
+                            ) : (
+                                <div className="border rounded-md flex items-center justify-center gap-3 h-20 border-muted-foreground">
+                                    <PackageOpen />
+                                    <h1>Is empty here, no overdue invoices</h1>
+                                </div>
+                            )}
                         </div>
                     </div>
                     <div className="top h-full min-h-125 overflow-hidden">

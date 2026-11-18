@@ -19,8 +19,12 @@ export default function BarChartComp({ data }: PropsData) {
     };
 
     return (
-        <div className="rounded-xl pie">
-            <ChartContainer config={chartConfig} className="p-3 h-full w-full ">
+        <div className="rounded-xl pie p-2">
+            <h1 className="font-medium">Status report</h1>
+            <ChartContainer
+                config={chartConfig}
+                className="p-3 h-[95%] w-full "
+            >
                 <BarChart data={data}>
                     <CartesianGrid strokeDasharray="3,3" />
                     <defs>

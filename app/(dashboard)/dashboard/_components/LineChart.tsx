@@ -26,8 +26,9 @@ export default function LineChartComp({ data, currency }: PropsLineChart) {
     };
 
     return (
-        <div className="rounded-xl line-chart">
-            <ChartContainer config={chartConfig} className="p-3 h-full w-full">
+        <div className="rounded-xl line-chart p-2 ">
+            <h1 className="font-medium">Yearly report</h1>
+            <ChartContainer config={chartConfig} className="p-2 h-[95%] w-full">
                 <AreaChart accessibilityLayer data={data}>
                     <CartesianGrid strokeDasharray="3,3" />
                     <defs>

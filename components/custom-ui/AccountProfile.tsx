@@ -23,13 +23,14 @@ export default function AccountProfile() {
 
     return (
         <Popover>
-            <PopoverTrigger>
+            <PopoverTrigger className="flex gap-2 items-center ">
                 <Avatar className="bg-secondary size-6">
                     <AvatarImage src={user?.user.image ?? ""} />
                     <AvatarFallback className="text-foreground-secondary text-[10px] ring-0!">
                         {user?.user.name.slice(0, 2).toUpperCase()}
                     </AvatarFallback>
                 </Avatar>
+                <h1 className="text-[14px]">{`${user?.user.firstName} ${user?.user.lastName}`}</h1>
             </PopoverTrigger>
             <PopoverContent>
                 <div className="space-y-3">
@@ -42,7 +43,7 @@ export default function AccountProfile() {
                         </Avatar>
                         <div>
                             <h1 className="font-bold text-[18px]">
-                                {user?.user.name}
+                                {`${user?.user.firstName} ${user?.user.lastName}`}
                             </h1>
                             <p className="text-muted-foreground text-[12px]">
                                 {user?.user.email}
