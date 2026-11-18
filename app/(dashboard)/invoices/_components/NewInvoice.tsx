@@ -29,6 +29,8 @@ import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import toast from "react-hot-toast";
 import { format } from "date-fns";
+import { useRouter } from "next/navigation";
+import { sendInvoice } from "../actions";
 
 export interface ItemsRow {
     id: string;
@@ -63,7 +65,7 @@ const schemaInvoices = z
     });
 
 type invoiceInput = z.input<typeof schemaInvoices>;
-type invoiceOutput = z.output<typeof schemaInvoices>;
+export type invoiceOutput = z.output<typeof schemaInvoices>;
 
 export default function NewInvoice({
     clientDB,
@@ -73,13 +75,12 @@ export default function NewInvoice({
     defCurrency: string | null | undefined;
 }) {
     const [preview, setPreview] = useState<boolean>(true);
-    const [isLoading, setIsLoading] = useState<boolean>(false);
+    const router = useRouter();
 
     const {
         register,
         control,
         handleSubmit,
-        reset,
         formState: { errors, isSubmitting },
     } = useForm<invoiceInput, unknown, invoiceOutput>({
         resolver: zodResolver(schemaInvoices),
@@ -153,8 +154,11 @@ export default function NewInvoice({
 
     const onSubmit = async (data: invoiceOutput) => {
         try {
-            setIsLoading(true);
-            console.table(data);
+            await toast.promise(sendInvoice(data), {
+                success: "Invoice sended",
+                loading: "Sending an invoices",
+                error: "An error occurred",
+            });
         } catch (error) {
             if (error instanceof Error) {
                 toast.error(error.message);
@@ -163,8 +167,7 @@ export default function NewInvoice({
                 console.log(String(error));
             }
         } finally {
-            setIsLoading(false);
-            reset();
+            router.push("/invoices");
         }
     };
 
@@ -191,7 +194,10 @@ export default function NewInvoice({
                         onClick={handleSubmit(onSubmit)}
                         className="px-2.5 py-1.5 rounded-full text-[14px] bg-primary text-foreground-primary flex gap-2 items-center active:scale-98"
                     >
-                        <Send size={14} />
+                        <Send
+                            size={14}
+                            className={`${isSubmitting && "animate-bounce"}`}
+                        />
                         <span>Send Invoice</span>
                     </button>
                 </div>

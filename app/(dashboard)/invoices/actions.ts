@@ -5,7 +5,7 @@ import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import toast from "react-hot-toast";
-import { ItemsRow } from "./_components/NewInvoice";
+import { invoiceOutput } from "./_components/NewInvoice";
 
 export async function updateStatus(id: string) {
     try {
@@ -24,16 +24,7 @@ export async function updateStatus(id: string) {
     revalidatePath("/invoices");
 }
 
-export async function sendInvoice(
-    clientId: string,
-    dueDate: Date,
-    issueDate: Date,
-    tax: number,
-    discount: number,
-    currencySelect: string,
-    items: ItemsRow[],
-    notes: string,
-) {
+export async function sendInvoice(data: invoiceOutput) {
     const session = await auth.api.getSession({ headers: await headers() });
 
     if (!session) {
@@ -41,21 +32,23 @@ export async function sendInvoice(
     }
 
     //Get the client database
-    const client = await prisma.client.findUnique({ where: { id: clientId } });
+    const client = await prisma.client.findUnique({
+        where: { id: data.clientId },
+    });
 
     if (!client) {
         throw new Error("No client found in the database");
     }
 
     //Summaries all item price
-    const subTotal = items.reduce((acc, cur) => {
-        return acc + cur.total;
+    const subTotal = data.items.reduce((acc, cur) => {
+        return acc + Number(cur.quantity) * Number(cur.price);
     }, 0);
 
     //Calculate the price amount based on the discount, and tax
-    const discountAmount = subTotal * (discount / 100);
+    const discountAmount = subTotal * (data.discount / 100);
     const discountPrice = subTotal - discountAmount;
-    const taxAmount = discountPrice * (tax / 100);
+    const taxAmount = discountPrice * (data.tax / 100);
     const total = discountPrice + taxAmount;
 
     try {
@@ -73,26 +66,25 @@ export async function sendInvoice(
                 clientName: client?.businessName,
                 clientEmail: client.email,
                 clientAddress: client.address ?? "",
-                currency: currencySelect
-                    ? currencySelect
+                clientId: data.clientId,
+                total,
+                subTotal,
+                currency: data.currency
+                    ? data.currency
                     : (session.user.defaultCurrency ?? ""),
                 status: "SENT",
-                clientId,
-                tax,
-                discount,
-                dueDate,
-                issueDate,
-                subTotal,
-                total,
-                notes,
+                dueDate: data.dueDate,
+                issueDate: data.issueDate,
+                tax: data.tax,
+                discount: data.discount,
+                notes: data.note,
                 items: {
                     createMany: {
-                        data: items.map((data) => ({
-                            id: data.id,
+                        data: data.items.map((data) => ({
                             detail: data.detail,
                             quantity: Number(data.quantity),
                             price: Number(data.price),
-                            total: data.total,
+                            total: data.quantity * data.price,
                         })),
                     },
                 },
