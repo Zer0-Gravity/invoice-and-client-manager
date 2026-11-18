@@ -2,6 +2,7 @@
 
 import { Client } from "@/app/generated/prisma/client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import {
     Select,
     SelectContent,
@@ -22,9 +23,11 @@ import {
 import { authClient } from "@/lib/auth-client";
 import { currency } from "@/utils/json";
 import { format } from "date-fns";
-import { FilePenLine, Percent, Plus, Send, Trash } from "lucide-react";
+import { FilePenLine, Loader2, Percent, Plus, Send, Trash } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
+import { sendInvoice } from "../actions";
+import { useRouter } from "next/navigation";
 
 export interface ItemsRow {
     id: string;
@@ -58,6 +61,8 @@ export default function NewInvoice({
     const [discount, setDiscount] = useState<number>(0);
     const [note, setNote] = useState<string>("");
     const [preview, setPreview] = useState<boolean>(false);
+    const [isLoading, setIsLoading] = useState<boolean>(false);
+    const router = useRouter();
 
     const { data: user, error } = authClient.useSession();
 
@@ -124,8 +129,60 @@ export default function NewInvoice({
         return formatVal;
     };
 
+    const handleSendInvoice = async () => {
+        try {
+            setIsLoading(true);
+
+            if (!selectedClientId) {
+                toast.error("Please select a client");
+                return;
+            }
+
+            if (rowList.length < 2) {
+                toast.error("Please at least add one item");
+                return;
+            }
+
+            //Sent the all data into actions server
+            await sendInvoice(
+                selectedClientId,
+                dueDate,
+                dateIssued,
+                tax,
+                discount,
+                currencySelector,
+                rowList,
+            );
+
+            router.push("/invoices");
+        } catch (error) {
+            if (error instanceof Error) {
+                toast.error(error.message);
+            } else {
+                toast.error("Internal server error");
+                console.log(String(error));
+            }
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
     return (
         <div className="p-10 flex-1 overflow-hidden">
+            <Dialog
+                open={isLoading}
+                onOpenChange={setIsLoading}
+                disablePointerDismissal
+            >
+                <DialogContent
+                    showCloseButton={false}
+                    className="flex gap-2 items-center justify-center w-fit"
+                >
+                    <Loader2 size={20} className="animate-spin" />
+                    <h1 className="animate-pulse">Processing a request</h1>
+                </DialogContent>
+            </Dialog>
+
             <header className="flex justify-between gap-2 p-2">
                 <div className="flex gap-2 items-center">
                     <Switch
@@ -139,7 +196,10 @@ export default function NewInvoice({
                         <FilePenLine size={14} />
                         <span>Save to Draft</span>
                     </button>
-                    <button className="px-2.5 py-1.5 rounded-full text-[14px] bg-primary text-foreground-primary flex gap-2 items-center active:scale-98">
+                    <button
+                        onClick={handleSendInvoice}
+                        className="px-2.5 py-1.5 rounded-full text-[14px] bg-primary text-foreground-primary flex gap-2 items-center active:scale-98"
+                    >
                         <Send size={14} />
                         <span>Send Invoice</span>
                     </button>
