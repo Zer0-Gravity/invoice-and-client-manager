@@ -104,3 +104,21 @@ export async function sendInvoice(data: invoiceOutput) {
         }
     }
 }
+
+export async function deleteInvoice(id: string) {
+    const session = await auth.api.getSession({ headers: await headers() });
+
+    if (!session) {
+        throw new Error("Unauthorized");
+    }
+
+    try {
+        await prisma.invoice.delete({ where: { userId: session.user.id, id } });
+    } catch (error) {
+        if (error instanceof Error) {
+            console.log(error.message);
+        }
+    }
+
+    revalidatePath("/invoices");
+}

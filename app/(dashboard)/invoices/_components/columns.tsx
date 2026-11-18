@@ -8,8 +8,9 @@ import {
 } from "@tanstack/react-table";
 import { format } from "date-fns";
 import { updateStatus } from "../actions";
-import { formatInvoice, formattedNumber } from "@/utils/helpers";
+import { formatInvoice } from "@/utils/helpers";
 import { StatusStyle } from "@/utils/json";
+import DeleteButton from "@/components/custom-ui/DeleteButtons";
 
 export interface ClientColumnProps {
     id: string;
@@ -109,6 +110,7 @@ export const columns = columnHelper.columns([
                 >
                     Mark as Paid
                 </button>
+                <DeleteButton id={row.original.id} />
             </div>
         ),
     }),
