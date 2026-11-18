@@ -1,7 +1,11 @@
 "use client";
 
-import { ChartContainer } from "@/components/ui/chart";
-import { Bar, BarChart, CartesianGrid, Tooltip, XAxis, YAxis } from "recharts";
+import {
+    ChartContainer,
+    ChartTooltip,
+    ChartTooltipContent,
+} from "@/components/ui/chart";
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 export default function BarChartComp() {
     const chartConfig = {
@@ -44,7 +48,7 @@ export default function BarChartComp() {
 
                     <Bar
                         dataKey="value"
-                        fill="url(colorLine)"
+                        fill="url(#colorLine)"
                         radius={5}
                         width={20}
                     />
@@ -60,7 +64,16 @@ export default function BarChartComp() {
                         tickLine={false}
                         axisLine={false}
                     />
-                    <Tooltip />
+                    <ChartTooltip
+                        cursor={{ fill: "rgba(255,255,255,0.05)" }}
+                        content={
+                            <ChartTooltipContent
+                                hideLabel
+                                indicator="dot"
+                                className="bg-card text-foreground"
+                            />
+                        }
+                    />
                 </BarChart>
             </ChartContainer>
         </div>
