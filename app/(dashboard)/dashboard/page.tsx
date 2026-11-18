@@ -220,8 +220,7 @@ export default async function Dashboard() {
                                 //Short based on their higher value
                                 .sort(
                                     (a, b) =>
-                                        b.totalClientHasPaid -
-                                        a.totalClientHasPaid,
+                                        b.invoices.length - a.invoices.length,
                                 )
                                 //display the data
                                 .map((data) => {
@@ -241,17 +240,20 @@ export default async function Dashboard() {
                                                     {data.email}
                                                 </p>
                                             </div>
-                                            <p className="font-bold">
-                                                {new Intl.NumberFormat(
-                                                    "en-US",
-                                                    {
-                                                        style: "currency",
-                                                        currency: `${invCurrency}`,
-                                                    },
-                                                ).format(
-                                                    data.totalClientHasPaid,
-                                                )}
-                                            </p>
+                                            <div>
+                                                <p className="text-[14px] text-muted-foreground">{`Total invoices: ${data.invoices.length}`}</p>
+                                                <p className="font-bold">
+                                                    {new Intl.NumberFormat(
+                                                        "en-US",
+                                                        {
+                                                            style: "currency",
+                                                            currency: `${invCurrency}`,
+                                                        },
+                                                    ).format(
+                                                        data.totalClientHasPaid,
+                                                    )}
+                                                </p>
+                                            </div>
                                         </div>
                                     );
                                 })}
