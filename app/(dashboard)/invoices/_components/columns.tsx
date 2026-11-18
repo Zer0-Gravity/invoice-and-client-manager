@@ -19,6 +19,7 @@ export interface ClientColumnProps {
     dateIssued: Date;
     value: number;
     status: string;
+    currency: string;
 }
 
 const columnHelper = createColumnHelper<typeof features, ClientColumnProps>();
@@ -61,7 +62,11 @@ export const columns = columnHelper.columns([
     }),
     columnHelper.accessor("value", {
         header: () => <p>Total</p>,
-        cell: ({ row }) => formattedNumber(row.original.value),
+        cell: ({ row }) =>
+            new Intl.NumberFormat("en-US", {
+                style: "currency",
+                currency: `${row.original.currency}`,
+            }).format(row.original.value),
     }),
     columnHelper.accessor("status", {
         header: () => <p>Status</p>,

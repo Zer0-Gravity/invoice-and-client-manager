@@ -24,6 +24,7 @@ export default async function Invoices() {
         dateIssued: d.issueDate,
         value: d.total,
         status: d.status,
+        currency: d.currency,
     }));
 
     return (
