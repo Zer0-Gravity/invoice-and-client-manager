@@ -3,7 +3,7 @@
 import InputField from "@/components/custom-ui/InputField";
 import SelectInput from "@/components/custom-ui/SelectInput";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { currency } from "@/utils/json";
+import { currencyDatabase } from "@/utils/json";
 
 import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
 import { UserData } from "./AccountPage";
@@ -142,7 +142,7 @@ export default function BusinessInfo({ data }: { data: UserData }) {
                     <SelectInput
                         name="defaultCurrency"
                         placeholder="Select default currency"
-                        items={currency}
+                        items={currencyDatabase}
                         label="Default currency"
                     />
                 </div>

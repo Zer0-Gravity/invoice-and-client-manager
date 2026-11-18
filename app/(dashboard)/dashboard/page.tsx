@@ -14,7 +14,7 @@ export default async function Dashboard() {
 
     if (!session) return;
 
-    const currency = session.user.defaultCurrency;
+    const currency = session.user.defaultCurrency ?? "USD";
 
     const clientDb = await prisma.client.findMany({
         where: { userId: session.user.id },
@@ -27,9 +27,35 @@ export default async function Dashboard() {
         where: { userId: session.user.id },
     });
 
-    const totalRevenue = invoiceDb
-        .filter((inv) => inv.status === "PAID")
-        .reduce((acc, cur) => acc + cur.total, 0);
+    //Get exchange rate from frankfurter api
+    const getRate = async (base: string): Promise<Record<string, number>> => {
+        const res = await fetch(
+            `https://api.frankfurter.dev/v1/latest?base=${base}`,
+            { next: { revalidate: 60 * 60 } }, //Cache after 1 hour
+        );
+
+        if (!res.ok) throw new Error("Failed to fetch Api");
+        const data = await res.json();
+        return { ...data.rates, [base]: 1 }; //Base x Foreign
+    };
+
+    const rates = await getRate(currency as string);
+
+    //Group data by the currency and paid status
+    const grouped = await prisma.invoice.groupBy({
+        by: ["currency"],
+        where: { userId: session.user.id, status: "PAID" },
+        _sum: { total: true },
+    });
+
+    const totalRevenue = Math.round(
+        grouped.reduce((acc, cur) => {
+            const amount = cur._sum.total ?? 0;
+            const rate = rates[cur.currency]; //Target the rate
+            if (!rate) return acc; //Skip if there unknown currency
+            return acc + amount / rate; //Calculate the currency
+        }, 0),
+    );
 
     return (
         <PageWrapper>
@@ -58,7 +84,7 @@ export default async function Dashboard() {
                         <p className="font-extrabold text-[25px]">
                             {new Intl.NumberFormat("en-US", {
                                 style: "currency",
-                                currency: `${currency ? currency : "USD"}`,
+                                currency: `${currency}`,
                             }).format(totalRevenue)}
                         </p>
                     </div>
