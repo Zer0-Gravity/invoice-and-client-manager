@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-table";
 import { format } from "date-fns";
 import { updateStatus } from "../actions";
-import { formattedNumber } from "@/utils/helpers";
+import { formatInvoice, formattedNumber } from "@/utils/helpers";
 import { StatusStyle } from "@/utils/json";
 
 export interface ClientColumnProps {
@@ -48,6 +48,7 @@ export const columns = columnHelper.columns([
     }),
     columnHelper.accessor("invoiceId", {
         header: () => <p>Invoice ID</p>,
+        cell: ({ row }) => formatInvoice(row.original.invoiceId),
     }),
     columnHelper.accessor("name", {
         header: () => <p>Name</p>,

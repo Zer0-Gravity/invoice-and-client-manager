@@ -45,3 +45,7 @@ export const formattedNumber = (value: number) => {
 
     return formatVal;
 };
+
+export const formatInvoice = (n: number) => [
+    `INV-${String(n).padStart(3, "0")}`,
+];
