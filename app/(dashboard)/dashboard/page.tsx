@@ -18,7 +18,9 @@ export default async function Dashboard() {
 
     const clientDb = await prisma.client.findMany({
         where: { userId: session.user.id },
-        include: { invoices: { select: { subTotal: true, status: true } } },
+        include: {
+            invoices: { select: { total: true, status: true, currency: true } },
+        },
     });
 
     const invoiceDb = await prisma.invoice.findMany({
@@ -85,7 +87,7 @@ export default async function Dashboard() {
                                                     "en-US",
                                                     {
                                                         style: "currency",
-                                                        currency: `${currency ? currency : "USD"}`,
+                                                        currency: `${inv.currency}`,
                                                     },
                                                 ).format(inv.total)}
                                             </p>
@@ -124,7 +126,7 @@ export default async function Dashboard() {
                                 .map((data) => ({
                                     ...data,
                                     totalClientHasPaid: data.invoices.reduce(
-                                        (acc, cur) => acc + cur.subTotal,
+                                        (acc, cur) => acc + cur.total,
                                         0,
                                     ),
                                 }))
@@ -135,27 +137,37 @@ export default async function Dashboard() {
                                         a.totalClientHasPaid,
                                 )
                                 //display the data
-                                .map((data) => (
-                                    <div
-                                        key={data.id}
-                                        className="h-15 flex justify-between bg-base p-2 items-center rounded-md"
-                                    >
-                                        <div>
-                                            <h1 className="font-bold">
-                                                {data.businessName}
-                                            </h1>
-                                            <p className="text-muted-foreground text-[14px]">
-                                                {data.email}
+                                .map((data) => {
+                                    const invCurrency =
+                                        data.invoices[0].currency;
+
+                                    return (
+                                        <div
+                                            key={data.id}
+                                            className="h-15 flex justify-between bg-base p-2 items-center rounded-md"
+                                        >
+                                            <div>
+                                                <h1 className="font-bold">
+                                                    {data.businessName}
+                                                </h1>
+                                                <p className="text-muted-foreground text-[14px]">
+                                                    {data.email}
+                                                </p>
+                                            </div>
+                                            <p className="font-bold">
+                                                {new Intl.NumberFormat(
+                                                    "en-US",
+                                                    {
+                                                        style: "currency",
+                                                        currency: `${invCurrency}`,
+                                                    },
+                                                ).format(
+                                                    data.totalClientHasPaid,
+                                                )}
                                             </p>
                                         </div>
-                                        <p className="font-bold">
-                                            {new Intl.NumberFormat("en-US", {
-                                                style: "currency",
-                                                currency: `${currency ? currency : "USD"}`,
-                                            }).format(data.totalClientHasPaid)}
-                                        </p>
-                                    </div>
-                                ))}
+                                    );
+                                })}
                         </div>
                     </div>
                 </div>
