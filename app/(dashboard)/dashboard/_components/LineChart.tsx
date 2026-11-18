@@ -1,6 +1,10 @@
 "use client";
 
-import { ChartContainer } from "@/components/ui/chart";
+import {
+    ChartContainer,
+    ChartTooltip,
+    ChartTooltipContent,
+} from "@/components/ui/chart";
 import {
     Area,
     AreaChart,
@@ -60,12 +64,19 @@ export default function LineChartComp({ data, currency }: PropsLineChart) {
                         dataKey="revenue"
                         fill="url(#colorLine)"
                     />
-                    <Tooltip
+                    <ChartTooltip
+                        cursor={{ fill: "rgba(255,255,255,0.05)" }}
                         formatter={(value) =>
                             new Intl.NumberFormat("en-US", {
                                 style: "currency",
                                 currency,
                             }).format(Number(value))
+                        }
+                        content={
+                            <ChartTooltipContent
+                                indicator="dot"
+                                className="bg-card"
+                            />
                         }
                     />
                     <XAxis
