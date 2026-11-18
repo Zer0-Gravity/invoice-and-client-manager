@@ -10,7 +10,7 @@ interface StatusStyleType {
     };
 }
 
-export const currency: CurrencyProps[] = [
+export const currencyDatabase: CurrencyProps[] = [
     { label: "USD", value: "USD" },
     { label: "EUR", value: "EUR" },
     { label: "JPY", value: "JPY" },

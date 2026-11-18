@@ -26,12 +26,13 @@ export async function updateStatus(id: string) {
 
 export async function sendInvoice(
     clientId: string,
-    dueDate: string,
-    issueDate: string,
+    dueDate: Date,
+    issueDate: Date,
     tax: number,
     discount: number,
     currencySelect: string,
     items: ItemsRow[],
+    notes: string,
 ) {
     const session = await auth.api.getSession({ headers: await headers() });
 
@@ -54,17 +55,17 @@ export async function sendInvoice(
     //Calculate the price amount based on the discount, and tax
     const discountAmount = subTotal * (discount / 100);
     const discountPrice = subTotal - discountAmount;
-    const taxAmount = subTotal * (tax / 100);
+    const taxAmount = discountPrice * (tax / 100);
     const total = discountPrice + taxAmount;
 
-    //Get the initial number from the user model
-    const user = await prisma.user.update({
-        where: { id: session.user.id },
-        data: { invoiceNextNumber: { increment: 1 } },
-        select: { invoiceNextNumber: true },
-    });
-
     try {
+        //Get the initial number from the user model
+        const user = await prisma.user.update({
+            where: { id: session.user.id },
+            data: { invoiceNextNumber: { increment: 1 } },
+            select: { invoiceNextNumber: true },
+        });
+
         await prisma.invoice.create({
             data: {
                 userId: session.user.id,
@@ -83,6 +84,7 @@ export async function sendInvoice(
                 issueDate,
                 subTotal,
                 total,
+                notes,
                 items: {
                     createMany: {
                         data: items.map((data) => ({
@@ -98,9 +100,15 @@ export async function sendInvoice(
         });
     } catch (error) {
         if (error instanceof Error) {
-            console.log(error.message);
-        } else {
-            console.log("Something went wrong");
+            console.error("Send Invoice: ", error);
+
+            return {
+                success: false,
+                error:
+                    error instanceof Error
+                        ? error.message
+                        : "Internal server error",
+            };
         }
     }
 }

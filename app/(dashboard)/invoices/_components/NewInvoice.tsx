@@ -2,7 +2,7 @@
 
 import { Client } from "@/app/generated/prisma/client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+
 import {
     Select,
     SelectContent,
@@ -21,13 +21,14 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import { authClient } from "@/lib/auth-client";
-import { currency } from "@/utils/json";
-import { format } from "date-fns";
-import { FilePenLine, Loader2, Percent, Plus, Send, Trash } from "lucide-react";
+import { currencyDatabase } from "@/utils/json";
+import { FilePenLine, Percent, Plus, Send, Trash } from "lucide-react";
 import { useState } from "react";
+import z from "zod";
+import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import toast from "react-hot-toast";
-import { sendInvoice } from "../actions";
-import { useRouter } from "next/navigation";
+import { format } from "date-fns";
 
 export interface ItemsRow {
     id: string;
@@ -37,13 +38,32 @@ export interface ItemsRow {
     total: number;
 }
 
-const createEmptyRow = (): ItemsRow => ({
-    id: crypto.randomUUID(),
-    detail: "",
-    quantity: "",
-    price: "",
-    total: 0,
-});
+const schemaInvoices = z
+    .object({
+        clientId: z.string().min(1, "Please select a client"),
+        issueDate: z.coerce.date(),
+        dueDate: z.coerce.date({ message: "Due date is required" }),
+        currency: z.string(),
+        tax: z.coerce.number().min(0).max(100),
+        discount: z.coerce.number().min(0).max(100),
+        note: z.string().max(1000),
+        items: z
+            .array(
+                z.object({
+                    detail: z.string().min(1, "Item detail required"),
+                    quantity: z.coerce.number().positive("Must be more than 0"),
+                    price: z.coerce.number().min(0, "Invalid Price"),
+                }),
+            )
+            .min(1, "Add at least one or more items"),
+    })
+    .refine((date) => date.dueDate >= date.issueDate, {
+        message: "Due date must be after issued date",
+        path: ["dueDate"],
+    });
+
+type invoiceInput = z.input<typeof schemaInvoices>;
+type invoiceOutput = z.output<typeof schemaInvoices>;
 
 export default function NewInvoice({
     clientDB,
@@ -52,17 +72,50 @@ export default function NewInvoice({
     clientDB: Client[];
     defCurrency: string | null | undefined;
 }) {
-    const [selectedClientId, setSelectedCLientId] = useState<string>("");
-    const [rowList, setRowList] = useState<ItemsRow[]>([createEmptyRow()]);
-    const [currencySelector, setCurrencySelector] = useState<string>("");
-    const [dueDate, setDueDate] = useState<string>("");
-    const [dateIssued, setDateIssued] = useState<string>("");
-    const [tax, setTax] = useState<number>(0);
-    const [discount, setDiscount] = useState<number>(0);
-    const [note, setNote] = useState<string>("");
-    const [preview, setPreview] = useState<boolean>(false);
+    const [preview, setPreview] = useState<boolean>(true);
     const [isLoading, setIsLoading] = useState<boolean>(false);
-    const router = useRouter();
+
+    const {
+        register,
+        control,
+        handleSubmit,
+        reset,
+        formState: { errors, isSubmitting },
+    } = useForm<invoiceInput, unknown, invoiceOutput>({
+        resolver: zodResolver(schemaInvoices),
+        defaultValues: {
+            clientId: "",
+            issueDate: new Date().toISOString().slice(0, 10),
+            dueDate: "",
+            currency: "",
+            tax: 0,
+            discount: 0,
+            note: "",
+            items: [{ detail: "", quantity: 1, price: 0 }],
+        },
+    });
+
+    //Use field array for items form
+    const { fields, append, remove } = useFieldArray({
+        control,
+        name: "items",
+    });
+
+    //Use watch for subscribe the current user input into preview
+    const [items, tax, discount, currency, clientId, note, issueDate, dueDate] =
+        useWatch({
+            control,
+            name: [
+                "items",
+                "tax",
+                "discount",
+                "currency",
+                "clientId",
+                "note",
+                "issueDate",
+                "dueDate",
+            ],
+        });
 
     const { data: user, error } = authClient.useSession();
 
@@ -71,90 +124,37 @@ export default function NewInvoice({
         return;
     }
 
-    const addRow = () => {
-        setRowList((prev) => [...prev, createEmptyRow()]);
-    };
-
-    //Update the input field on onChange command
-    const updateField = (
-        id: string,
-        field: keyof Omit<ItemsRow, "id">, //Get the row id
-        value: string,
-    ) => {
-        setRowList((prev) =>
-            prev.map((item) => {
-                if (item.id !== id) return item;
-
-                const updated = { ...item, [field]: value };
-
-                //Update the total
-                updated.total =
-                    (Number(updated.quantity) || 0) *
-                    (Number(updated.price) || 0);
-
-                return updated;
-            }),
-        );
-    };
-
-    //Delete items in the row list
-    const removeRow = (rowId: string) => {
-        setRowList((prev) => prev.filter((p) => p.id !== rowId));
-    };
-
     //Get the selected client
     const selectedClient = clientDB.find(
-        (client) => String(client.id) === selectedClientId,
+        (client) => String(client.id) === clientId,
     );
 
     //Calculate the total items
-    const subTotal = rowList.reduce(
-        (acc, { total = 0 }) => acc + Number(total),
+    const subTotal = items.reduce(
+        (acc, i) => acc + Number(i.quantity || 0) * Number(i.price || 0),
         0,
     );
 
     // Count discount and tax
-    const discountAmount = subTotal * (discount / 100);
+    const discountAmount = subTotal * (Number(discount) / 100);
     const discountedPrice = subTotal - discountAmount;
-    const taxAmount = discountedPrice * (tax / 100);
+    const taxAmount = discountedPrice * (Number(tax) / 100);
     const finalTotal = taxAmount + discountedPrice;
 
     //Format the final total based on the user default currency or selector
     const formattedNumber = (value: number) => {
         const formatVal = new Intl.NumberFormat("en-US", {
             style: "currency",
-            currency: `${currencySelector ? currencySelector : defCurrency}`,
+            currency: `${currency ? currency : defCurrency}`,
         }).format(value);
 
         return formatVal;
     };
 
-    const handleSendInvoice = async () => {
+    const onSubmit = async (data: invoiceOutput) => {
         try {
             setIsLoading(true);
-
-            if (!selectedClientId) {
-                toast.error("Please select a client");
-                return;
-            }
-
-            if (rowList.length < 2) {
-                toast.error("Please at least add one item");
-                return;
-            }
-
-            //Sent the all data into actions server
-            await sendInvoice(
-                selectedClientId,
-                dueDate,
-                dateIssued,
-                tax,
-                discount,
-                currencySelector,
-                rowList,
-            );
-
-            router.push("/invoices");
+            console.table(data);
         } catch (error) {
             if (error instanceof Error) {
                 toast.error(error.message);
@@ -164,25 +164,12 @@ export default function NewInvoice({
             }
         } finally {
             setIsLoading(false);
+            reset();
         }
     };
 
     return (
         <div className="p-10 flex-1 overflow-hidden">
-            <Dialog
-                open={isLoading}
-                onOpenChange={setIsLoading}
-                disablePointerDismissal
-            >
-                <DialogContent
-                    showCloseButton={false}
-                    className="flex gap-2 items-center justify-center w-fit"
-                >
-                    <Loader2 size={20} className="animate-spin" />
-                    <h1 className="animate-pulse">Processing a request</h1>
-                </DialogContent>
-            </Dialog>
-
             <header className="flex justify-between gap-2 p-2">
                 <div className="flex gap-2 items-center">
                     <Switch
@@ -192,12 +179,16 @@ export default function NewInvoice({
                     <p className="text-[14px]">Preview</p>
                 </div>
                 <div className="flex gap-2">
-                    <button className="px-2.5 py-1.5 rounded-full text-[14px] bg-secondary text-foreground-secondary flex gap-2 items-center active:scale-98">
+                    <button
+                        type="button"
+                        className="px-2.5 py-1.5 rounded-full text-[14px] bg-secondary text-foreground-secondary flex gap-2 items-center active:scale-98"
+                    >
                         <FilePenLine size={14} />
                         <span>Save to Draft</span>
                     </button>
                     <button
-                        onClick={handleSendInvoice}
+                        type="submit"
+                        onClick={handleSubmit(onSubmit)}
                         className="px-2.5 py-1.5 rounded-full text-[14px] bg-primary text-foreground-primary flex gap-2 items-center active:scale-98"
                     >
                         <Send size={14} />
@@ -209,116 +200,145 @@ export default function NewInvoice({
             <div className="flex-1 flex gap-5 overflow-y-auto h-full scroll-none">
                 {/* Form Card */}
                 <section className="bg-card h-fit p-3 rounded-lg w-full space-y-3 ">
+                    {/* Client Selector */}
                     <div className="space-y-2">
-                        <p className="font-semibold">Billed To</p>
-                        <Select
-                            value={selectedClientId}
-                            onValueChange={(val) =>
-                                setSelectedCLientId(val ?? "")
-                            }
-                        >
-                            <SelectTrigger className="w-full h-14! border-input-border bg-input-background">
-                                {selectedClient ? (
-                                    <div className="flex gap-2 items-center">
-                                        <Avatar className="border-none! ring-0 bg-secondary text-foreground-secondary! font-semibold">
-                                            <AvatarFallback>
-                                                {selectedClient.businessName
-                                                    .slice(0, 2)
-                                                    .toUpperCase()}
-                                            </AvatarFallback>
-                                        </Avatar>
-                                        <div className="text-left">
-                                            <h1 className="font-bold">
-                                                {selectedClient.businessName}
-                                            </h1>
-                                            <p className="text-[12px] text-muted-foreground">
-                                                {selectedClient.email}
-                                            </p>
-                                        </div>
-                                    </div>
-                                ) : (
-                                    <p>Select Client</p>
-                                )}
-                            </SelectTrigger>
-                            <SelectContent className="w-fit">
-                                {clientDB.map((client) => (
-                                    <SelectItem
-                                        key={client.id}
-                                        value={String(client.id)}
-                                    >
-                                        <Avatar className="border-none! ring-0 bg-secondary text-foreground-secondary! font-semibold">
-                                            <AvatarFallback>
-                                                {client.businessName
-                                                    .slice(0, 2)
-                                                    .toUpperCase()}
-                                            </AvatarFallback>
-                                        </Avatar>
-                                        <div>
-                                            <h1 className="font-bold">
-                                                {client.businessName}
-                                            </h1>
-                                            <p className="text-[12px] text-muted-foreground">
-                                                {client.email}
-                                            </p>
-                                        </div>
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
+                        <div className="flex items-center gap-2">
+                            <p className="font-semibold">Billed To</p>
+                            <p className="text-red-500 text-[14px] animate-bounce">
+                                {errors.clientId?.message}
+                            </p>
+                        </div>
+                        <Controller
+                            name="clientId"
+                            control={control}
+                            render={({ field }) => (
+                                <Select
+                                    value={field.value}
+                                    onValueChange={(v) =>
+                                        field.onChange(v ?? "")
+                                    }
+                                >
+                                    <SelectTrigger className="w-full h-14! border-input-border bg-input-background">
+                                        {selectedClient ? (
+                                            <div className="flex gap-2 items-center">
+                                                <Avatar className="border-none! ring-0 bg-secondary text-foreground-secondary! font-semibold">
+                                                    <AvatarFallback>
+                                                        {selectedClient.businessName
+                                                            .slice(0, 2)
+                                                            .toUpperCase()}
+                                                    </AvatarFallback>
+                                                </Avatar>
+                                                <div className="text-left">
+                                                    <h1 className="font-bold">
+                                                        {
+                                                            selectedClient.businessName
+                                                        }
+                                                    </h1>
+                                                    <p className="text-[12px] text-muted-foreground">
+                                                        {selectedClient.email}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        ) : (
+                                            <p>Select Client</p>
+                                        )}
+                                    </SelectTrigger>
+                                    <SelectContent className="w-fit">
+                                        {clientDB.map((client) => (
+                                            <SelectItem
+                                                key={client.id}
+                                                value={String(client.id)}
+                                            >
+                                                <Avatar className="border-none! ring-0 bg-secondary text-foreground-secondary! font-semibold">
+                                                    <AvatarFallback>
+                                                        {client.businessName
+                                                            .slice(0, 2)
+                                                            .toUpperCase()}
+                                                    </AvatarFallback>
+                                                </Avatar>
+                                                <div>
+                                                    <h1 className="font-bold">
+                                                        {client.businessName}
+                                                    </h1>
+                                                    <p className="text-[12px] text-muted-foreground">
+                                                        {client.email}
+                                                    </p>
+                                                </div>
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            )}
+                        />
                     </div>
 
                     <div className="flex gap-3">
+                        {/* Due Date */}
                         <div className="space-y-2 flex-1">
-                            <p className="font-semibold text-[14px]">
-                                Due Date
-                            </p>
+                            <div className="flex gap-2 items-center">
+                                <p className="font-semibold text-[14px]">
+                                    Due Date
+                                </p>
+                                <p className="text-red-500 text-[14px] animate-bounce">
+                                    {errors.dueDate?.message}
+                                </p>
+                            </div>
                             <input
                                 type="date"
-                                value={dueDate}
-                                onChange={(e) => setDueDate(e.target.value)}
+                                {...register("dueDate")}
                                 className="h-12 bg-input-background p-2 rounded-lg border border-input-border text-[14px] w-full"
                             />
                         </div>
 
+                        {/* Date Issued */}
                         <div className="space-y-2 flex-1">
                             <p className="font-semibold text-[14px]">
                                 Date Issued
                             </p>
                             <input
                                 type="date"
-                                value={dateIssued}
-                                onChange={(e) => setDateIssued(e.target.value)}
+                                {...register("issueDate")}
                                 className="h-12 bg-input-background p-2 rounded-lg border border-input-border text-[14px] w-full"
                             />
                         </div>
 
+                        {/* Currency Selector */}
                         <div className="space-y-2 flex-1">
                             <p className="font-semibold text-[14px]">
                                 Currency
                             </p>
-                            <Select
-                                value={currencySelector}
-                                onValueChange={(val) =>
-                                    setCurrencySelector(val ?? "")
-                                }
-                            >
-                                <SelectTrigger className="h-12! min-w-50 bg-input-background border-input-border w-full">
-                                    <SelectValue
-                                        placeholder="Use default currency"
-                                        className="text-foreground"
-                                    />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="">
-                                        Default Currency
-                                    </SelectItem>
-                                    {currency.map((c, i) => (
-                                        <SelectItem key={i} value={c.value}>
-                                            {c.label}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
+                            <Controller
+                                name="currency"
+                                control={control}
+                                render={({ field }) => (
+                                    <Select
+                                        value={field.value}
+                                        onValueChange={(v) =>
+                                            field.onChange(v ?? "")
+                                        }
+                                    >
+                                        <SelectTrigger className="h-12! min-w-50 bg-input-background border-input-border w-full">
+                                            <SelectValue
+                                                placeholder="Use default currency"
+                                                className="text-foreground"
+                                            />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="">
+                                                Default Currency
+                                            </SelectItem>
+                                            {currencyDatabase.map((c, i) => (
+                                                <SelectItem
+                                                    key={i}
+                                                    value={c.value}
+                                                >
+                                                    {c.label}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                )}
+                            />
                         </div>
                     </div>
 
@@ -348,83 +368,86 @@ export default function NewInvoice({
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {rowList.map((row, index) => (
-                                    <TableRow
-                                        key={index}
-                                        className="border-none p-10"
-                                    >
-                                        <TableCell>
-                                            <input
-                                                type="text"
-                                                value={row.detail}
-                                                onChange={(e) =>
-                                                    updateField(
-                                                        row.id,
-                                                        "detail",
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                className="bg-input-background h-10 w-full rounded-md border border-input-border p-2 text-[12px]"
-                                                placeholder="Item detail"
-                                            />
-                                        </TableCell>
-                                        <TableCell>
-                                            <input
-                                                type="number"
-                                                value={row.quantity}
-                                                onChange={(e) =>
-                                                    updateField(
-                                                        row.id,
-                                                        "quantity",
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                className="bg-input-background h-10 w-full rounded-md border border-input-border p-2 text-[12px]"
-                                                placeholder="0"
-                                            />
-                                        </TableCell>
-                                        <TableCell>
-                                            <input
-                                                type="number"
-                                                value={row.price}
-                                                onChange={(e) =>
-                                                    updateField(
-                                                        row.id,
-                                                        "price",
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                className="bg-input-background h-10 w-full rounded-md border border-input-border p-2 text-[12px]"
-                                                placeholder="0"
-                                            />
-                                        </TableCell>
-                                        <TableCell>
-                                            <input
-                                                type="number"
-                                                disabled
-                                                value={row.total}
-                                                className="bg-input-background h-10 w-full rounded-md border border-input-border p-2 text-[12px]"
-                                                placeholder="0"
-                                                readOnly
-                                            />
-                                        </TableCell>
-                                        <TableCell>
-                                            <button
-                                                onClick={() =>
-                                                    removeRow(row.id)
-                                                }
-                                                className="hover:scale-105 active:scale-98"
-                                            >
-                                                <Trash size={16} color="red" />
-                                            </button>
-                                        </TableCell>
-                                    </TableRow>
-                                ))}
+                                {fields.map((field, index) => {
+                                    const style =
+                                        "bg-input-background h-10 w-full rounded-md border border-input-border p-2 text-[12px]";
+                                    const item = items?.[index];
+                                    const total =
+                                        Number(item?.quantity || 0) *
+                                        Number(item?.price || 9);
+
+                                    return (
+                                        <TableRow
+                                            key={field.id}
+                                            className="border-none p-10"
+                                        >
+                                            <TableCell>
+                                                <input
+                                                    type="text"
+                                                    {...register(
+                                                        `items.${index}.detail`,
+                                                    )}
+                                                    className={style}
+                                                    placeholder="Item detail"
+                                                />
+                                            </TableCell>
+                                            <TableCell>
+                                                <input
+                                                    type="number"
+                                                    {...register(
+                                                        `items.${index}.quantity`,
+                                                    )}
+                                                    className={style}
+                                                    placeholder="0"
+                                                />
+                                            </TableCell>
+                                            <TableCell>
+                                                <input
+                                                    type="number"
+                                                    {...register(
+                                                        `items.${index}.price`,
+                                                    )}
+                                                    className={style}
+                                                    placeholder="0"
+                                                />
+                                            </TableCell>
+                                            <TableCell>
+                                                <input
+                                                    disabled
+                                                    value={total}
+                                                    className={style}
+                                                    readOnly
+                                                />
+                                            </TableCell>
+                                            <TableCell>
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        remove(index)
+                                                    }
+                                                    className="hover:scale-105 active:scale-98"
+                                                >
+                                                    <Trash
+                                                        size={16}
+                                                        color="red"
+                                                    />
+                                                </button>
+                                            </TableCell>
+                                        </TableRow>
+                                    );
+                                })}
                             </TableBody>
                         </Table>
                         <div className="flex justify-between items-center">
                             <button
-                                onClick={addRow}
+                                type="button"
+                                onClick={() =>
+                                    append({
+                                        detail: "",
+                                        quantity: 1,
+                                        price: 0,
+                                    })
+                                }
                                 className="flex gap-2 items-center p-1.5 bg-primary text-foreground-primary rounded-md m-2 active:scale-98"
                             >
                                 <Plus size={16} />
@@ -444,11 +467,7 @@ export default function NewInvoice({
                             <div className="relative">
                                 <input
                                     type="number"
-                                    value={tax === 0 ? "" : tax}
-                                    onChange={(e) => {
-                                        const val = e.target.value;
-                                        setTax(val === "" ? 0 : Number(val));
-                                    }}
+                                    {...register("tax")}
                                     placeholder="0"
                                     className="bg-input-background h-10 rounded-md border border-input-border p-2 text-[12px] w-full"
                                 />
@@ -465,13 +484,7 @@ export default function NewInvoice({
                             <div className="relative">
                                 <input
                                     type="number"
-                                    value={discount === 0 ? "" : discount}
-                                    onChange={(e) => {
-                                        const val = e.target.value;
-                                        setDiscount(
-                                            val === "" ? 0 : Number(val),
-                                        );
-                                    }}
+                                    {...register("discount")}
                                     placeholder="0"
                                     className="bg-input-background h-10 rounded-md border border-input-border p-2 text-[12px] w-full"
                                 />
@@ -487,8 +500,7 @@ export default function NewInvoice({
                     <div className="space-y-2">
                         <p className="font-semibold text-[14px]">Notes</p>
                         <textarea
-                            value={note}
-                            onChange={(e) => setNote(e.target.value)}
+                            {...register("note")}
                             className="bg-input-background p-2 w-full text-[14px] rounded-lg border-input-border"
                             placeholder="Notes"
                         />
@@ -514,15 +526,20 @@ export default function NewInvoice({
                                         Invoices number
                                     </h1>
                                     <p className="text-muted-foreground text-[14px]">
-                                        INV-001
+                                        -
                                     </p>
                                 </div>
                             </div>
-                            <div>
-                                <h1 className="font-bold">{`${user?.user.firstName} ${user?.user.lastName}`}</h1>
-                                <p className="text-muted-foreground text-[14px]">
-                                    {user?.user.email}
+                            <div className="flex gap-2">
+                                <p className="text-[12px] font-light text-muted-foreground">
+                                    Contact person
                                 </p>
+                                <div>
+                                    <h1 className="font-bold">{`${user?.user.firstName} ${user?.user.lastName}`}</h1>
+                                    <p className="text-muted-foreground text-[14px]">
+                                        {user?.user.email}
+                                    </p>
+                                </div>
                             </div>
                         </div>
 
@@ -560,15 +577,26 @@ export default function NewInvoice({
                             <p className="text-[14px] text-muted-foreground">
                                 Due date:{" "}
                                 <span className="font-semibold text-foreground">
-                                    {dueDate && format(dueDate, "PPP")}
+                                    {dueDate
+                                        ? format(
+                                              dueDate as string | number | Date,
+                                              "PPP",
+                                          )
+                                        : "-"}
                                 </span>
                             </p>
                             <p className="text-[14px] text-muted-foreground">
                                 Date issued:{" "}
                                 <span className="font-semibold text-foreground">
-                                    {dateIssued
-                                        ? format(dateIssued, "PPP")
-                                        : format(new Date(), "PPP")}
+                                    {issueDate
+                                        ? format(
+                                              issueDate as
+                                                  | string
+                                                  | number
+                                                  | Date,
+                                              "PPP",
+                                          )
+                                        : "-"}
                                 </span>
                             </p>
                         </div>
@@ -594,17 +622,27 @@ export default function NewInvoice({
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {rowList.map((data) => (
-                                    <TableRow
-                                        key={data.id}
-                                        className="border-none"
-                                    >
-                                        <TableCell>{data.detail}</TableCell>
-                                        <TableCell>{data.quantity}</TableCell>
-                                        <TableCell>{data.price}</TableCell>
-                                        <TableCell>{data.total}</TableCell>
-                                    </TableRow>
-                                ))}
+                                {items.map((data, index) => {
+                                    const total =
+                                        Number(data.quantity || 0) *
+                                        Number(data.price || 0);
+
+                                    return (
+                                        <TableRow
+                                            key={index}
+                                            className="border-none"
+                                        >
+                                            <TableCell>{data.detail}</TableCell>
+                                            <TableCell>
+                                                {Number(data.quantity)}
+                                            </TableCell>
+                                            <TableCell>
+                                                {Number(data.price)}
+                                            </TableCell>
+                                            <TableCell>{total}</TableCell>
+                                        </TableRow>
+                                    );
+                                })}
                             </TableBody>
                         </Table>
 
@@ -617,7 +655,7 @@ export default function NewInvoice({
                                 <p className="text-[14px] text-muted-foreground flex justify-between">
                                     {`Discount (${discount}%)`}{" "}
                                     <span>
-                                        {formattedNumber(discountedPrice)}
+                                        {formattedNumber(discountAmount)}
                                     </span>
                                 </p>
                                 <p className="text-[14px] text-muted-foreground flex justify-between">
