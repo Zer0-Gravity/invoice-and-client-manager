@@ -15,6 +15,16 @@ export default async function Dashboard() {
 
     if (!session) return;
 
+    //Update the database that already past the due date
+    await prisma.invoice.updateMany({
+        where: {
+            userId: session.user.id,
+            dueDate: { lt: new Date() },
+            status: "SENT",
+        },
+        data: { status: "OVERDUE" },
+    });
+
     const currency = session.user.defaultCurrency ?? "USD";
 
     const clientDb = await prisma.client.findMany({
