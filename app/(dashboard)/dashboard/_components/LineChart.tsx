@@ -10,7 +10,17 @@ import {
     YAxis,
 } from "recharts";
 
-export default function LineChartComp() {
+interface PropsData {
+    month: string;
+    revenue: number;
+}
+
+interface PropsLineChart {
+    data: PropsData[];
+    currency: string;
+}
+
+export default function LineChartComp({ data, currency }: PropsLineChart) {
     const chartConfig = {
         revenue: {
             label: "Revenue",
@@ -18,20 +28,12 @@ export default function LineChartComp() {
         },
     };
 
-    const chartData = [
-        { month: "Jan", revenue: 186 },
-        { month: "Feb", revenue: 305 },
-        { month: "Mar", revenue: 237 },
-        { month: "Apr", revenue: 73 },
-        { month: "May", revenue: 209 },
-        { month: "Jun", revenue: 214 },
-        { month: "Jul", revenue: 321 },
-    ];
+    console.log(data);
 
     return (
         <div className="rounded-xl line-chart">
             <ChartContainer config={chartConfig} className="p-3 h-full w-full">
-                <AreaChart accessibilityLayer data={chartData}>
+                <AreaChart accessibilityLayer data={data}>
                     <CartesianGrid strokeDasharray="3,3" />
                     <defs>
                         <linearGradient
@@ -58,7 +60,14 @@ export default function LineChartComp() {
                         dataKey="revenue"
                         fill="url(#colorLine)"
                     />
-                    <Tooltip />
+                    <Tooltip
+                        formatter={(value) =>
+                            new Intl.NumberFormat("en-US", {
+                                style: "currency",
+                                currency,
+                            }).format(Number(value))
+                        }
+                    />
                     <XAxis
                         dataKey="month"
                         tickLine={false}

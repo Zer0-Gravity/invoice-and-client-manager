@@ -57,11 +57,56 @@ export default async function Dashboard() {
         }, 0),
     );
 
+    const MONTHS = [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec",
+    ];
+
+    //Get the current full year
+    const year = new Date().getUTCFullYear();
+
+    //Scope the database into the full this year range report
+    const paidInvoicesYearDatabase = await prisma.invoice.findMany({
+        where: {
+            userId: session.user.id,
+            status: "PAID",
+            issueDate: {
+                gte: new Date(Date.UTC(year, 0, 1)), //Get the data based on the date equal or greater than 2026 january
+                lt: new Date(Date.UTC(year + 1, 0, 1)), //Don't include the data beyond January next year
+            },
+        },
+        select: { total: true, issueDate: true, currency: true },
+    });
+
+    const monthlyTotal = new Array(12).fill(0); //Make total 12 array without value
+
+    //Calculate the total based on the rates
+    for (const inv of paidInvoicesYearDatabase) {
+        const rate = rates[inv.currency];
+        if (!rate) continue;
+        monthlyTotal[inv.issueDate.getUTCMonth()] += inv.total / rate;
+    }
+
+    const chartData = MONTHS.map((month, i) => ({
+        month,
+        revenue: Math.round(monthlyTotal[i]),
+    }));
+
     return (
         <PageWrapper>
             <section className="p-5 flex h-full justify-center overflow-y-auto scroll-none">
                 <div className="dash-grid h-full">
-                    <LineChartComp />
+                    <LineChartComp data={chartData} currency={currency} />
                     <BarChartComp />
                     <div className="client">
                         <p className="text-muted-foreground">Client</p>
