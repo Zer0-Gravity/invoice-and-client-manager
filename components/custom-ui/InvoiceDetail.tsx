@@ -1,0 +1,284 @@
+import { ExternalLink, File, Loader2 } from "lucide-react";
+import { Sheet, SheetContent, SheetTrigger } from "../ui/sheet";
+import { useState } from "react";
+import { Invoice, Item } from "@/app/generated/prisma/client";
+import toast from "react-hot-toast";
+import {
+    Table,
+    TableBody,
+    TableCaption,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from "../ui/table";
+import { format } from "date-fns";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import { authClient } from "@/lib/auth-client";
+import { formatInvoice } from "@/utils/helpers";
+
+type InvoiceData = Invoice & { items: Item[] };
+
+export default function InvoiceDetail({ id }: { id: string }) {
+    const [open, setOpen] = useState<boolean>(false);
+    const [isLoading, setIsLoading] = useState<boolean>(false);
+    const [invoice, setInvoice] = useState<InvoiceData | null>(null);
+
+    const getInvoice = async () => {
+        setIsLoading(true);
+        try {
+            console.log(id);
+            const res = await fetch(`/api/invoice/${id}`);
+            if (!res.ok) throw new Error("Failed to fetch");
+
+            //Set the data into local state
+            setInvoice(await res.json());
+        } catch (error) {
+            if (error instanceof Error) {
+                toast.error(error.message);
+            }
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const handleOpenChange = (isOpen: boolean) => {
+        setOpen(isOpen);
+
+        if (isOpen) {
+            getInvoice();
+        } else {
+            setInvoice(null); //reset data when the sheet closed
+        }
+    };
+
+    const { data: user, error } = authClient.useSession();
+
+    if (error) {
+        toast.error("Unauthorized");
+        return;
+    }
+
+    const formatNumber = (total: number) => {
+        const formatted = new Intl.NumberFormat("en-US", {
+            style: "currency",
+            currency: `${invoice?.currency}`,
+        }).format(total);
+
+        return formatted;
+    };
+
+    const subTotal =
+        invoice?.items.reduce((acc, cur) => {
+            return acc + cur.total;
+        }, 0) ?? 0;
+
+    const discountAmount = subTotal * (Number(invoice?.discount) / 100);
+    const discountedPrice = subTotal - discountAmount;
+    const taxAmount = discountedPrice * (Number(invoice?.tax) / 100);
+    const finalTotal = taxAmount + discountedPrice;
+
+    return (
+        <Sheet open={open} onOpenChange={handleOpenChange}>
+            <SheetTrigger
+                type="button"
+                className="p-2 rounded-lg bg-primary active:scale-98"
+            >
+                <ExternalLink size={14} color="white" />
+            </SheetTrigger>
+            <SheetContent
+                showCloseButton={false}
+                className="w-[90%] sm:max-w-200 border-none "
+            >
+                {isLoading && (
+                    <div className="h-full w-full gap-3 flex items-center justify-center">
+                        <Loader2 className="animate-spin" />
+                        <h1>Loading data in progress</h1>
+                    </div>
+                )}
+
+                {invoice && (
+                    <>
+                        <div className="flex gap-3">
+                            <button>
+                                <File />
+                                <span>Save to PDF</span>
+                            </button>
+                            <button>Edit</button>
+                            <button>Delete</button>
+                        </div>
+                        <section className="bg-card h-fit p-3 w-138 flex flex-col gap-5 rounded-lg border border-input-border mx-auto">
+                            <div className="flex justify-between">
+                                <div className="flex gap-2 items-center">
+                                    <Avatar className="size-10">
+                                        <AvatarImage
+                                            src={user?.user.image ?? ""}
+                                        />
+                                        <AvatarFallback>
+                                            {(user?.user.firstName?.charAt(0) ??
+                                                "") +
+                                                (user?.user.lastName?.charAt(
+                                                    0,
+                                                ) ?? "")}
+                                        </AvatarFallback>
+                                    </Avatar>
+                                    <div>
+                                        <h1 className="font-bold">
+                                            Invoices number
+                                        </h1>
+                                        <p className="text-muted-foreground text-[14px]">
+                                            {formatInvoice(invoice.number)}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div className="flex gap-2">
+                                    <p className="text-[12px] font-light text-muted-foreground">
+                                        Contact person
+                                    </p>
+                                    <div>
+                                        <h1 className="font-bold">{`${user?.user.firstName} ${user?.user.lastName}`}</h1>
+                                        <p className="text-muted-foreground text-[14px]">
+                                            {user?.user.email}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="bg-primary h-0.5 w-full" />
+
+                            <div className="flex justify-between">
+                                <div>
+                                    <p className="font-medium text-muted-foreground text-[14px]">
+                                        Billed to
+                                    </p>
+                                    <div>
+                                        <h1 className="font-bold">
+                                            {invoice.clientName}
+                                        </h1>
+                                        <p className="text-[14px] text-muted-foreground">
+                                            {invoice.clientEmail}
+                                        </p>
+                                        <p className="text-[14px] text-muted-foreground">
+                                            {invoice.clientAddress}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div>
+                                    <p className="font-medium text-muted-foreground text-[14px]">
+                                        Bill from
+                                    </p>
+                                    <div>
+                                        <h1 className="font-bold">
+                                            {user?.user.businessName}
+                                        </h1>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="flex justify-between gap-2">
+                                <p className="text-[14px] text-muted-foreground">
+                                    Due date:{" "}
+                                    <span className="font-semibold text-foreground">
+                                        {format(invoice.dueDate, "PPP")}
+                                    </span>
+                                </p>
+                                <p className="text-[14px] text-muted-foreground">
+                                    Date issued:{" "}
+                                    <span className="font-semibold text-foreground">
+                                        {format(invoice.issueDate, "PPP")}
+                                    </span>
+                                </p>
+                            </div>
+
+                            <Table className="bg-base rounded-lg border-input-border">
+                                <TableCaption>
+                                    A list of your order detail
+                                </TableCaption>
+                                <TableHeader>
+                                    <TableRow className="border-input-border">
+                                        <TableHead className="text-muted-foreground">
+                                            Item
+                                        </TableHead>
+                                        <TableHead className="text-muted-foreground">
+                                            Qty
+                                        </TableHead>
+                                        <TableHead className="text-muted-foreground">
+                                            Price
+                                        </TableHead>
+                                        <TableHead className="text-muted-foreground">
+                                            Total
+                                        </TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {invoice.items.map((data, index) => {
+                                        const total =
+                                            Number(data.quantity || 0) *
+                                            Number(data.price || 0);
+
+                                        return (
+                                            <TableRow
+                                                key={index}
+                                                className="border-none"
+                                            >
+                                                <TableCell>
+                                                    {data.detail}
+                                                </TableCell>
+                                                <TableCell>
+                                                    {Number(data.quantity)}
+                                                </TableCell>
+                                                <TableCell>
+                                                    {formatNumber(
+                                                        Number(data.price),
+                                                    )}
+                                                </TableCell>
+                                                <TableCell>
+                                                    {formatNumber(total)}
+                                                </TableCell>
+                                            </TableRow>
+                                        );
+                                    })}
+                                </TableBody>
+                            </Table>
+
+                            <div className="flex justify-end">
+                                <div className="w-50 space-y-2">
+                                    <p className="text-[14px] text-muted-foreground flex justify-between">
+                                        Sub Total
+                                        <span>
+                                            {formatNumber(Number(subTotal))}
+                                        </span>
+                                    </p>
+                                    <p className="text-[14px] text-muted-foreground flex justify-between">
+                                        {`Discount (${invoice.discount}%)`}{" "}
+                                        <span>
+                                            {formatNumber(discountAmount)}
+                                        </span>
+                                    </p>
+                                    <p className="text-[14px] text-muted-foreground flex justify-between">
+                                        {`Tax (${invoice.tax}%)`}{" "}
+                                        <span>{formatNumber(taxAmount)}</span>
+                                    </p>
+                                    <p className="h-0.5 w-full bg-secondary" />
+                                    <p className="text-[14px] text-medium flex justify-between">
+                                        Total
+                                        <span>{formatNumber(finalTotal)}</span>
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="h-0.5 bg-primary" />
+                            <div className="space-y-3">
+                                <h1 className="text-[14px]">
+                                    Additional Note :{" "}
+                                </h1>
+                                <pre className="w-full h-auto min-h-15 bg-base resize-none rounded-lg pointer-events-none p-2 text-[14px]">
+                                    {invoice.notes}
+                                </pre>
+                            </div>
+                        </section>
+                    </>
+                )}
+            </SheetContent>
+        </Sheet>
+    );
+}

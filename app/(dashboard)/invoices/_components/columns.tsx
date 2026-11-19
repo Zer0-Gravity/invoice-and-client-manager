@@ -11,6 +11,7 @@ import { updateStatus } from "../actions";
 import { formatInvoice } from "@/utils/helpers";
 import { StatusStyle } from "@/utils/json";
 import DeleteButton from "@/components/custom-ui/DeleteButtons";
+import InvoiceDetail from "@/components/custom-ui/InvoiceDetail";
 
 export interface ClientColumnProps {
     id: string;
@@ -111,6 +112,7 @@ export const columns = columnHelper.columns([
                     Mark as Paid
                 </button>
                 <DeleteButton id={row.original.id} />
+                <InvoiceDetail id={row.original.id} />
             </div>
         ),
     }),
