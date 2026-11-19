@@ -1,4 +1,4 @@
-import { ExternalLink, File, Loader2 } from "lucide-react";
+import { ExternalLink, File, Loader2, Pen, Trash2 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "../ui/sheet";
 import { useState } from "react";
 import { Invoice, Item } from "@/app/generated/prisma/client";
@@ -99,13 +99,30 @@ export default function InvoiceDetail({ id }: { id: string }) {
 
                 {invoice && (
                     <>
-                        <div className="flex gap-3">
-                            <button>
-                                <File />
-                                <span>Save to PDF</span>
-                            </button>
-                            <button>Edit</button>
-                            <button>Delete</button>
+                        <div className="flex justify-between items-center p-3">
+                            <div className="flex gap-3 items-center">
+                                <button className="flex gap-2 items-center px-3 py-1 bg-primary rounded-full">
+                                    <File size={16} />
+                                    <span>Save to PDF</span>
+                                </button>
+                                <button
+                                    disabled={invoice.status !== "DRAFT"}
+                                    className="flex gap-2 items-center px-3 py-1 bg-secondary rounded-full disabled:opacity-40"
+                                >
+                                    <Pen size={16} />
+                                    <span>Edit</span>
+                                </button>
+                                <button className="flex gap-2 items-center px-3 py-1 bg-red-500 rounded-full">
+                                    <Trash2 size={16} />
+                                    <span>Delete</span>
+                                </button>
+                            </div>
+                            <div className="flex gap-2 items-center">
+                                <p className="text-muted-foreground">
+                                    Current status:{" "}
+                                </p>
+                                <p>{invoice.status}</p>
+                            </div>
                         </div>
                         <section className="bg-card h-fit p-3 w-138 flex flex-col gap-5 rounded-lg border border-input-border mx-auto">
                             <div className="flex justify-between">
