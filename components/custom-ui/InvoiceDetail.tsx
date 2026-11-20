@@ -1,4 +1,4 @@
-import { ExternalLink, FileText, Loader2, Pen } from "lucide-react";
+import { Download, ExternalLink, FileText, Loader2, Pen } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "../ui/sheet";
 import { useState } from "react";
 import { Invoice, Item } from "@/app/generated/prisma/client";
@@ -20,11 +20,12 @@ import {
     Dialog,
     DialogContent,
     DialogDescription,
+    DialogFooter,
     DialogHeader,
     DialogTitle,
     DialogTrigger,
 } from "../ui/dialog";
-import { PDFViewer } from "@react-pdf/renderer";
+import { PDFDownloadLink, PDFViewer } from "@react-pdf/renderer";
 import MyDocument from "./SaveToPDF";
 
 export type InvoiceData = Invoice & { items: Item[] };
@@ -308,6 +309,40 @@ export default function InvoiceDetail({ id }: { id: string }) {
                                         >
                                             <MyDocument invoiceDb={invoice} />
                                         </PDFViewer>
+                                        <DialogFooter>
+                                            <PDFDownloadLink
+                                                document={
+                                                    <MyDocument
+                                                        invoiceDb={invoice}
+                                                    />
+                                                }
+                                                fileName={`${formatInvoice(invoice.number)}.pdf`}
+                                                className="bg-primary px-2 py-1 rounded-full active:scale-98"
+                                            >
+                                                {({ loading }) =>
+                                                    loading ? (
+                                                        <div className="flex gap-2 items-center text-foreground-primary">
+                                                            <Loader2
+                                                                size={14}
+                                                                className="animate-spin"
+                                                            />
+                                                            <p className="animate-bounce">
+                                                                Downloading...
+                                                            </p>
+                                                        </div>
+                                                    ) : (
+                                                        <div className="flex gap-2 items-center text-foreground-primary">
+                                                            <Download
+                                                                size={14}
+                                                            />
+                                                            <p className="text-[14px]">
+                                                                Download PDF
+                                                            </p>
+                                                        </div>
+                                                    )
+                                                }
+                                            </PDFDownloadLink>
+                                        </DialogFooter>
                                     </DialogContent>
                                 </Dialog>
                                 <button
