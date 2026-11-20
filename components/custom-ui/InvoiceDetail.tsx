@@ -1,4 +1,4 @@
-import { ExternalLink, File, Loader2, Pen, Trash2 } from "lucide-react";
+import { ExternalLink, FileText, Loader2, Pen } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "../ui/sheet";
 import { useState } from "react";
 import { Invoice, Item } from "@/app/generated/prisma/client";
@@ -16,8 +16,18 @@ import { format } from "date-fns";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { authClient } from "@/lib/auth-client";
 import { formatInvoice } from "@/utils/helpers";
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from "../ui/dialog";
+import { PDFViewer } from "@react-pdf/renderer";
+import MyDocument from "./SaveToPDF";
 
-type InvoiceData = Invoice & { items: Item[] };
+export type InvoiceData = Invoice & { items: Item[] };
 
 export default function InvoiceDetail({ id }: { id: string }) {
     const [open, setOpen] = useState<boolean>(false);
@@ -271,20 +281,34 @@ export default function InvoiceDetail({ id }: { id: string }) {
 
                         <div className="flex justify-between items-center p-3">
                             <div className="flex gap-3 items-center">
-                                <button className="flex gap-2 items-center px-3 py-1 bg-primary rounded-full">
-                                    <File size={16} />
-                                    <span>Save to PDF</span>
-                                </button>
+                                <Dialog>
+                                    <DialogTrigger className="flex gap-2 items-center px-3 py-1 bg-primary rounded-full active:scale-98">
+                                        <FileText size={16} />
+                                        <span>Save to PDF</span>
+                                    </DialogTrigger>
+                                    <DialogContent className="backdrop-blur-2xl w-[90vw] max-w-5xl sm:max-w-5xl">
+                                        <DialogHeader>
+                                            <DialogTitle>
+                                                Save to PDF
+                                            </DialogTitle>
+                                            <DialogDescription>
+                                                Save your invoce to PDF
+                                            </DialogDescription>
+                                        </DialogHeader>
+                                        <PDFViewer
+                                            className="w-full h-[70vh]"
+                                            showToolbar={false}
+                                        >
+                                            <MyDocument invoiceDb={invoice} />
+                                        </PDFViewer>
+                                    </DialogContent>
+                                </Dialog>
                                 <button
                                     disabled={invoice.status !== "DRAFT"}
-                                    className="flex gap-2 items-center px-3 py-1 bg-secondary rounded-full disabled:opacity-40"
+                                    className="flex gap-2 items-center px-3 py-1 bg-secondary rounded-full disabled:opacity-40 active:scale-98"
                                 >
                                     <Pen size={16} />
                                     <span>Edit</span>
-                                </button>
-                                <button className="flex gap-2 items-center px-3 py-1 bg-red-500 rounded-full">
-                                    <Trash2 size={16} />
-                                    <span>Delete</span>
                                 </button>
                             </div>
                             <div className="flex gap-2 items-center">
