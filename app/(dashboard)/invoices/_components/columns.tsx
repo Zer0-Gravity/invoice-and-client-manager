@@ -12,6 +12,8 @@ import { formatInvoice, formattedNumber } from "@/utils/helpers";
 import { StatusStyle } from "@/utils/json";
 import DeleteButton from "@/components/custom-ui/DeleteButtons";
 import InvoiceDetail from "@/components/custom-ui/InvoiceDetail";
+import Link from "next/link";
+import { Pen } from "lucide-react";
 
 export interface ClientColumnProps {
     id: string;
@@ -110,6 +112,14 @@ export const columns = columnHelper.columns([
                 </button>
                 <DeleteButton id={row.original.id} />
                 <InvoiceDetail id={row.original.id} />
+                <button
+                    disabled={row.original.status !== "DRAFT"}
+                    className="p-2 rounded-lg bg-secondary active:scale-98 disabled:opacity-50"
+                >
+                    <Link href={`/edit/${row.original.id}`}>
+                        <Pen size={14} className="text-foreground-secondary" />
+                    </Link>
+                </button>
             </div>
         ),
     }),
