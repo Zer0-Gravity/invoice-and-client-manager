@@ -31,6 +31,7 @@ import toast from "react-hot-toast";
 import { format } from "date-fns";
 import { useRouter } from "next/navigation";
 import { sendInvoice } from "../actions";
+import { formattedNumber } from "@/utils/helpers";
 
 export interface ItemsRow {
     id: string;
@@ -142,16 +143,6 @@ export default function NewInvoice({
     const taxAmount = discountedPrice * (Number(tax) / 100);
     const finalTotal = taxAmount + discountedPrice;
 
-    //Format the final total based on the user default currency or selector
-    const formattedNumber = (value: number) => {
-        const formatVal = new Intl.NumberFormat("en-US", {
-            style: "currency",
-            currency: `${currency ? currency : defCurrency}`,
-        }).format(value);
-
-        return formatVal;
-    };
-
     const onSubmit = async (data: invoiceOutput) => {
         try {
             await toast.promise(sendInvoice(data), {
@@ -170,6 +161,10 @@ export default function NewInvoice({
             router.push("/invoices");
         }
     };
+
+    const currentCurrency = currency || defCurrency || "USD";
+
+    console.log("at 654:", { currency, defCurrency, currentCurrency });
 
     return (
         <div className="p-10 flex-1 overflow-hidden">
@@ -461,7 +456,7 @@ export default function NewInvoice({
                             </button>
 
                             <h1 className="font-semibold m-4">
-                                {`Total: ${formattedNumber(finalTotal)}`}
+                                {`Total: ${formattedNumber(finalTotal, currentCurrency as string)}`}
                             </h1>
                         </div>
                     </div>
@@ -643,9 +638,17 @@ export default function NewInvoice({
                                                 {Number(data.quantity)}
                                             </TableCell>
                                             <TableCell>
-                                                {Number(data.price)}
+                                                {formattedNumber(
+                                                    Number(data.price || 0),
+                                                    currentCurrency,
+                                                )}
                                             </TableCell>
-                                            <TableCell>{total}</TableCell>
+                                            <TableCell>
+                                                {formattedNumber(
+                                                    total,
+                                                    currentCurrency,
+                                                )}
+                                            </TableCell>
                                         </TableRow>
                                     );
                                 })}
@@ -656,22 +659,40 @@ export default function NewInvoice({
                             <div className="w-50 space-y-2">
                                 <p className="text-[14px] text-muted-foreground flex justify-between">
                                     Sub Total
-                                    <span>{formattedNumber(subTotal)}</span>
+                                    <span>
+                                        {formattedNumber(
+                                            subTotal,
+                                            currentCurrency,
+                                        )}
+                                    </span>
                                 </p>
                                 <p className="text-[14px] text-muted-foreground flex justify-between">
                                     {`Discount (${discount}%)`}{" "}
                                     <span>
-                                        {formattedNumber(discountAmount)}
+                                        {formattedNumber(
+                                            discountAmount,
+                                            currentCurrency,
+                                        )}
                                     </span>
                                 </p>
                                 <p className="text-[14px] text-muted-foreground flex justify-between">
                                     {`Tax (${tax}%)`}{" "}
-                                    <span>{formattedNumber(taxAmount)}</span>
+                                    <span>
+                                        {formattedNumber(
+                                            taxAmount,
+                                            currentCurrency,
+                                        )}
+                                    </span>
                                 </p>
                                 <p className="h-0.5 w-full bg-secondary" />
                                 <p className="text-[14px] text-medium flex justify-between">
                                     Total
-                                    <span>{formattedNumber(finalTotal)}</span>
+                                    <span>
+                                        {formattedNumber(
+                                            finalTotal,
+                                            currentCurrency,
+                                        )}
+                                    </span>
                                 </p>
                             </div>
                         </div>

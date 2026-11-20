@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-table";
 import { format } from "date-fns";
 import { updateStatus } from "../actions";
-import { formatInvoice } from "@/utils/helpers";
+import { formatInvoice, formattedNumber } from "@/utils/helpers";
 import { StatusStyle } from "@/utils/json";
 import DeleteButton from "@/components/custom-ui/DeleteButtons";
 import InvoiceDetail from "@/components/custom-ui/InvoiceDetail";
@@ -66,10 +66,7 @@ export const columns = columnHelper.columns([
     columnHelper.accessor("value", {
         header: () => <p>Total</p>,
         cell: ({ row }) =>
-            new Intl.NumberFormat("en-US", {
-                style: "currency",
-                currency: `${row.original.currency}`,
-            }).format(row.original.value),
+            formattedNumber(row.original.value, row.original.currency),
     }),
     columnHelper.accessor("status", {
         header: () => <p>Status</p>,

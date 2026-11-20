@@ -31,16 +31,10 @@ export const uploadAvatar = async (file: File): Promise<string> => {
     return data.secure_url as string;
 };
 
-export const formattedNumber = (value: number) => {
-    const { data: data, error } = authClient.useSession();
-
-    if (error) return;
-
-    const currency = data?.user.defaultCurrency;
-
+export const formattedNumber = (value: number, currency: string) => {
     const formatVal = new Intl.NumberFormat("en-US", {
         style: "currency",
-        currency: `${currency ? currency : "USD"}`,
+        currency: `${currency}`,
     }).format(value);
 
     return formatVal;

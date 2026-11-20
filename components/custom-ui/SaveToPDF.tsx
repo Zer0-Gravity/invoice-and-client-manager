@@ -8,7 +8,7 @@ import {
     View,
 } from "@react-pdf/renderer";
 import { InvoiceData } from "./InvoiceDetail";
-import { formatInvoice } from "@/utils/helpers";
+import { formatInvoice, formattedNumber } from "@/utils/helpers";
 import { authClient } from "@/lib/auth-client";
 import { format } from "date-fns";
 
@@ -116,7 +116,11 @@ export default function MyDocument({ invoiceDb }: PdfProps) {
                         }}
                     >
                         <View>
-                            <Text style={{ fontSize: 12 }}>Contact Person</Text>
+                            <Text
+                                style={{ fontSize: 12, color: pdfColors.muted }}
+                            >
+                                Contact Person
+                            </Text>
                         </View>
                         <View style={{ flexDirection: "column", gap: 5 }}>
                             <Text
@@ -217,10 +221,16 @@ export default function MyDocument({ invoiceDb }: PdfProps) {
                                 {item.quantity}
                             </Text>
                             <Text style={[styles.cellText, styles.colPrice]}>
-                                {item.price}
+                                {formattedNumber(
+                                    item.price,
+                                    invoiceDb.currency,
+                                )}
                             </Text>
                             <Text style={[styles.cellText, styles.colTotal]}>
-                                {item.total}
+                                {formattedNumber(
+                                    item.total,
+                                    invoiceDb.currency,
+                                )}
                             </Text>
                         </View>
                     ))}
@@ -245,7 +255,10 @@ export default function MyDocument({ invoiceDb }: PdfProps) {
                         <View style={styles.spaceBetween}>
                             <Text style={styles.priceDetail}>SubTotal</Text>
                             <Text style={styles.priceDetail}>
-                                {invoiceDb.subTotal}
+                                {formattedNumber(
+                                    invoiceDb.subTotal,
+                                    invoiceDb.currency,
+                                )}
                             </Text>
                         </View>
                         <View style={styles.spaceBetween}>
@@ -253,14 +266,19 @@ export default function MyDocument({ invoiceDb }: PdfProps) {
                                 style={styles.priceDetail}
                             >{`Discount (${invoiceDb.discount}%)`}</Text>
                             <Text style={styles.priceDetail}>
-                                {discountAmount}
+                                {formattedNumber(
+                                    discountAmount,
+                                    invoiceDb.currency,
+                                )}
                             </Text>
                         </View>
                         <View style={styles.spaceBetween}>
                             <Text
                                 style={styles.priceDetail}
                             >{`Tax (${invoiceDb.tax}%)`}</Text>
-                            <Text style={styles.priceDetail}>{taxAmount}</Text>
+                            <Text style={styles.priceDetail}>
+                                {formattedNumber(taxAmount, invoiceDb.currency)}
+                            </Text>
                         </View>
                         <View
                             style={{
@@ -273,7 +291,10 @@ export default function MyDocument({ invoiceDb }: PdfProps) {
                         <View style={styles.spaceBetween}>
                             <Text style={{ fontSize: 12 }}>SubTotal</Text>
                             <Text style={{ fontSize: 12 }}>
-                                {invoiceDb.total}
+                                {formattedNumber(
+                                    invoiceDb.total,
+                                    invoiceDb.currency,
+                                )}
                             </Text>
                         </View>
                     </View>

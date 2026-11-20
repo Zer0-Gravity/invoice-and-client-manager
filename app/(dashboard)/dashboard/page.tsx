@@ -8,6 +8,7 @@ import { format } from "date-fns";
 import { StatusStyle } from "@/utils/json";
 import { StatusInvoice } from "@/app/generated/prisma/client";
 import { PackageOpen } from "lucide-react";
+import { formattedNumber } from "@/utils/helpers";
 
 export const instant = false;
 
@@ -154,10 +155,7 @@ export default async function Dashboard() {
                     <div className="revenue">
                         <p className="text-muted-foreground">Total Revenue</p>
                         <p className="font-extrabold text-[25px]">
-                            {new Intl.NumberFormat("en-US", {
-                                style: "currency",
-                                currency: `${currency}`,
-                            }).format(totalRevenue)}
+                            {formattedNumber(totalRevenue, currency)}
                         </p>
                     </div>
                     <div className="attention h-full min-h-125 overflow-hidden">
@@ -180,13 +178,10 @@ export default async function Dashboard() {
                                                 {format(inv.dueDate, "PPP")}
                                             </p>
                                             <p className="font-bold">
-                                                {new Intl.NumberFormat(
-                                                    "en-US",
-                                                    {
-                                                        style: "currency",
-                                                        currency: `${inv.currency}`,
-                                                    },
-                                                ).format(inv.total)}
+                                                {formattedNumber(
+                                                    inv.total,
+                                                    inv.currency,
+                                                )}
                                             </p>
                                             <p
                                                 style={{
@@ -259,14 +254,9 @@ export default async function Dashboard() {
                                             <div>
                                                 <p className="text-[14px] text-muted-foreground">{`Total invoices: ${data.invoices.length}`}</p>
                                                 <p className="font-bold">
-                                                    {new Intl.NumberFormat(
-                                                        "en-US",
-                                                        {
-                                                            style: "currency",
-                                                            currency: `${invCurrency}`,
-                                                        },
-                                                    ).format(
+                                                    {formattedNumber(
                                                         data.totalClientHasPaid,
+                                                        invCurrency,
                                                     )}
                                                 </p>
                                             </div>
