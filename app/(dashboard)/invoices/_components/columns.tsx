@@ -112,14 +112,6 @@ export const columns = columnHelper.columns([
                 </button>
                 <DeleteButton id={row.original.id} />
                 <InvoiceDetail id={row.original.id} />
-                <button
-                    disabled={row.original.status !== "DRAFT"}
-                    className="p-2 rounded-lg bg-secondary active:scale-98 disabled:opacity-50"
-                >
-                    <Link href={`invoices/edit/${row.original.id}`}>
-                        <Pen size={14} className="text-foreground-secondary" />
-                    </Link>
-                </button>
             </div>
         ),
     }),

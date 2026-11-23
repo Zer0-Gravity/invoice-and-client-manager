@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import toast from "react-hot-toast";
 import { invoiceOutput } from "./_components/NewInvoice";
+import { StatusInvoice } from "@/app/generated/prisma/enums";
 
 export async function updateStatus(id: string) {
     try {
@@ -24,7 +25,7 @@ export async function updateStatus(id: string) {
     revalidatePath("/invoices");
 }
 
-export async function sendInvoice(data: invoiceOutput) {
+export async function sendInvoice(data: invoiceOutput, status: string) {
     const session = await auth.api.getSession({ headers: await headers() });
 
     if (!session) {
@@ -69,10 +70,10 @@ export async function sendInvoice(data: invoiceOutput) {
                 clientId: data.clientId,
                 total,
                 subTotal,
-                currency: data.currency
-                    ? data.currency
-                    : (session.user.defaultCurrency ?? ""),
-                status: "SENT",
+                currency: data.currency,
+                status: status
+                    ? (status as StatusInvoice)
+                    : StatusInvoice.DRAFT,
                 dueDate: data.dueDate,
                 issueDate: data.issueDate,
                 tax: data.tax,
@@ -92,7 +93,7 @@ export async function sendInvoice(data: invoiceOutput) {
         });
     } catch (error) {
         if (error instanceof Error) {
-            console.error("Send Invoice: ", error);
+            console.error("Sending invoice to database error: ", error);
 
             return {
                 success: false,

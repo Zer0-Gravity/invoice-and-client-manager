@@ -21,5 +21,5 @@ export const StatusStyle: StatusStyleType = {
     SENT: { label: "SENT", color: "#1D4ED8" },
     PAID: { label: "PAID", color: "#15803D" },
     OVERDUE: { label: "OVERDUE", color: "#B91C1C" },
-    DRAFT: { label: "DRAFT", color: "#222" },
+    DRAFT: { label: "DRAFT", color: "#52525B" },
 };

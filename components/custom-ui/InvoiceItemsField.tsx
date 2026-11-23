@@ -12,9 +12,14 @@ import {
 import { Plus, Trash } from "lucide-react";
 import { formattedNumber } from "@/utils/helpers";
 import { useCalculateInvoice } from "@/utils/invoice-hook-form";
+import { invoiceInput } from "@/app/(dashboard)/invoices/_components/NewInvoice";
 
 export default function InvoiceItemsField() {
-    const { register, control } = useFormContext();
+    const {
+        register,
+        control,
+        formState: { errors },
+    } = useFormContext<invoiceInput>();
     const { fields, append, remove } = useFieldArray({
         control,
         name: "items",
@@ -27,7 +32,14 @@ export default function InvoiceItemsField() {
 
     return (
         <div className="space-y-2">
-            <p className="font-semibold text-[14px]">Items Detail</p>
+            <div className="flex gap-2 items-center">
+                <p className="font-semibold text-[14px]">Items Detail</p>
+                {(errors.items?.length ?? 0) > 0 && (
+                    <p className="text-red-500 text-[14px] animate-bounce">
+                        Please add at least one item
+                    </p>
+                )}
+            </div>
             <Table className="bg-base rounded-xl border border-background-sidebar">
                 <TableHeader>
                     <TableRow className="border-input-border">

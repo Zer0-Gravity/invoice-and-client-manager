@@ -75,9 +75,9 @@ export default function NewInvoice({
         },
     });
 
-    const onSubmit = async (data: invoiceOutput) => {
+    const handleSendInvoice = async (data: invoiceOutput) => {
         try {
-            await toast.promise(sendInvoice(data), {
+            await toast.promise(sendInvoice(data, "SENT"), {
                 success: "Invoice sended",
                 loading: "Sending an invoices",
                 error: "An error occurred",
@@ -90,6 +90,29 @@ export default function NewInvoice({
                 console.log(String(error));
             }
         } finally {
+            methods.reset();
+            router.push("/invoices");
+        }
+    };
+
+    const handleSaveDraft = async () => {
+        const data = schemaInvoices.parse(methods.getValues());
+
+        try {
+            await toast.promise(sendInvoice(data, "DRAFT"), {
+                success: "Invoice drafted",
+                loading: "Saving into draft",
+                error: "An error occurred",
+            });
+        } catch (error) {
+            if (error instanceof Error) {
+                toast.error(error.message);
+            } else {
+                toast.error("Internal server error");
+                console.log(String(error));
+            }
+        } finally {
+            methods.reset();
             router.push("/invoices");
         }
     };
@@ -107,14 +130,18 @@ export default function NewInvoice({
                 <div className="flex gap-2">
                     <button
                         type="button"
+                        onClick={methods.handleSubmit(handleSaveDraft)}
                         className="px-2.5 py-1.5 rounded-full text-[14px] bg-secondary text-foreground-secondary flex gap-2 items-center active:scale-98"
                     >
-                        <FilePenLine size={14} />
+                        <FilePenLine
+                            size={14}
+                            className={`${methods.formState.isSubmitting && "animate-bounce"}`}
+                        />
                         <span>Save to Draft</span>
                     </button>
                     <button
                         type="submit"
-                        onClick={methods.handleSubmit(onSubmit)}
+                        onClick={methods.handleSubmit(handleSendInvoice)}
                         className="px-2.5 py-1.5 rounded-full text-[14px] bg-primary text-foreground-primary flex gap-2 items-center active:scale-98"
                     >
                         <Send
