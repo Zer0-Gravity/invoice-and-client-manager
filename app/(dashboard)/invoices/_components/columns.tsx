@@ -116,7 +116,7 @@ export const columns = columnHelper.columns([
                     disabled={row.original.status !== "DRAFT"}
                     className="p-2 rounded-lg bg-secondary active:scale-98 disabled:opacity-50"
                 >
-                    <Link href={`/edit/${row.original.id}`}>
+                    <Link href={`invoices/edit/${row.original.id}`}>
                         <Pen size={14} className="text-foreground-secondary" />
                     </Link>
                 </button>

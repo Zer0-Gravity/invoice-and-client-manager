@@ -1,4 +1,3 @@
-import { authClient } from "@/lib/auth-client";
 import toast from "react-hot-toast";
 
 export const uploadAvatar = async (file: File): Promise<string> => {
