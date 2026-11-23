@@ -25,8 +25,8 @@ export default function EditInvoices({ invoiceDb, clientDb }: EditProps) {
     const methods = useForm<invoiceInput>({
         defaultValues: {
             clientId: invoiceDb.clientId,
-            dueDate: invoiceDb.dueDate,
-            issueDate: invoiceDb.issueDate,
+            dueDate: invoiceDb.dueDate.toISOString().slice(0, 10),
+            issueDate: invoiceDb.issueDate.toISOString().slice(0, 10),
             currency: invoiceDb.currency,
             tax: invoiceDb.tax,
             discount: invoiceDb.discount,
