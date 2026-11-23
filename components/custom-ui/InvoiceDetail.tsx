@@ -27,6 +27,7 @@ import {
 } from "../ui/dialog";
 import { PDFDownloadLink, PDFViewer } from "@react-pdf/renderer";
 import MyDocument from "./SaveToPDF";
+import Link from "next/link";
 
 export type InvoiceData = Invoice & { items: Item[] };
 
@@ -345,13 +346,15 @@ export default function InvoiceDetail({ id }: { id: string }) {
                                         </DialogFooter>
                                     </DialogContent>
                                 </Dialog>
-                                <button
-                                    disabled={invoice.status !== "DRAFT"}
-                                    className="flex gap-2 items-center px-3 py-1 bg-secondary rounded-full disabled:opacity-40 active:scale-98"
-                                >
-                                    <Pen size={16} />
-                                    <span>Edit</span>
-                                </button>
+                                {invoice.status === "DRAFT" && (
+                                    <Link
+                                        href={`/invoices/edit/${id}`}
+                                        className="flex gap-2 items-center px-3 py-1 bg-secondary rounded-full disabled:opacity-40 active:scale-98"
+                                    >
+                                        <Pen size={16} />
+                                        <span>Edit</span>
+                                    </Link>
+                                )}
                             </div>
                             <div className="flex gap-2 items-center">
                                 <p className="text-muted-foreground">

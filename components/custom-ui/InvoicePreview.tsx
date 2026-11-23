@@ -1,6 +1,6 @@
 "use client";
 
-import { formattedNumber } from "@/utils/helpers";
+import { formatInvoice, formattedNumber } from "@/utils/helpers";
 import {
     Table,
     TableBody,
@@ -18,7 +18,13 @@ import { authClient } from "@/lib/auth-client";
 import { Client } from "@/app/generated/prisma/client";
 import { useCalculateInvoice } from "@/utils/invoice-hook-form";
 
-export default function InvoicePreview({ client }: { client: Client[] }) {
+export default function InvoicePreview({
+    client,
+    number,
+}: {
+    client: Client[];
+    number?: number;
+}) {
     const { control } = useFormContext<invoiceInput>();
 
     //Subscribe the current user input from react hook form
@@ -65,7 +71,9 @@ export default function InvoicePreview({ client }: { client: Client[] }) {
                     </Avatar>
                     <div>
                         <h1 className="font-bold">Invoices number</h1>
-                        <p className="text-muted-foreground text-[14px]">-</p>
+                        <p className="text-muted-foreground text-[14px]">
+                            {number ? formatInvoice(number) : "-"}
+                        </p>
                     </div>
                 </div>
                 <div className="flex gap-2">
