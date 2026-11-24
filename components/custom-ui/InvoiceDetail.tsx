@@ -98,7 +98,7 @@ export default function InvoiceDetail({ id }: { id: string }) {
 
                 {invoice && (
                     <>
-                        <section className="bg-card h-full p-3 w-138 flex flex-col gap-5 rounded-lg border border-input-border mx-auto">
+                        <section className="bg-card h-full p-3 w-138 flex flex-col gap-5 rounded-lg border border-input-border mx-auto overflow-y-auto">
                             <div className="flex justify-between">
                                 <div className="flex gap-2 items-center">
                                     <Avatar className="size-10">

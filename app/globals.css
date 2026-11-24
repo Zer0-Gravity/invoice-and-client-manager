@@ -166,7 +166,7 @@
     color: var(--color-foreground);
 }
 
-
-input::-webkit-inner-spin-button, input::-webkit-outer-spin-button {
+input::-webkit-inner-spin-button,
+input::-webkit-outer-spin-button {
     -webkit-appearance: none;
 }
