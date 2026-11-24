@@ -36,7 +36,7 @@ export default function InvoiceItemsField() {
                 <p className="font-semibold text-[14px]">Items Detail</p>
                 {(errors.items?.length ?? 0) > 0 && (
                     <p className="text-red-500 text-[14px] animate-bounce">
-                        Please add at least one item
+                        Items form should not have an empty field
                     </p>
                 )}
             </div>

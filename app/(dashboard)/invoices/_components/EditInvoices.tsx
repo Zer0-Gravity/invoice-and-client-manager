@@ -10,7 +10,11 @@ import { Switch } from "@/components/ui/switch";
 import { FilePenLine, Send } from "lucide-react";
 import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
-import { invoiceInput } from "./NewInvoice";
+import { zodResolver } from "@hookform/resolvers/zod";
+import z from "zod";
+import toast from "react-hot-toast";
+import { updateDraft } from "../actions";
+import { useRouter } from "next/navigation";
 
 type InvoiceProps = Invoice & { items: Item[] };
 
@@ -19,11 +23,41 @@ interface EditProps {
     clientDb: Client[];
 }
 
+const schemaEdit = z
+    .object({
+        id: z.string(),
+        clientId: z.string(),
+        dueDate: z.coerce.date({ message: "Due date can't be empty" }),
+        issueDate: z.coerce.date(),
+        currency: z.string(),
+        tax: z.coerce.number().min(0).max(100),
+        discount: z.coerce.number().min(0).max(100),
+        note: z.string(),
+        items: z.array(
+            z.object({
+                detail: z.string().min(1, "Item detail required"),
+                quantity: z.coerce.number().positive("Must be more than 0"),
+                price: z.coerce
+                    .number()
+                    .min(0, "Invalid Price")
+                    .min(1, "Add at least one items"),
+            }),
+        ),
+    })
+    .refine((date) => date.dueDate >= date.issueDate, {
+        message: "Due date must be after issued date",
+        path: ["dueDate"],
+    });
+type invoiceInputEdit = z.input<typeof schemaEdit>;
+export type invoiceOutputEdit = z.output<typeof schemaEdit>;
+
 export default function EditInvoices({ invoiceDb, clientDb }: EditProps) {
     const [preview, setPreview] = useState<boolean>(false);
+    const router = useRouter();
 
-    const methods = useForm<invoiceInput>({
+    const methods = useForm<invoiceInputEdit, unknown, invoiceOutputEdit>({
         defaultValues: {
+            id: invoiceDb.id,
             clientId: invoiceDb.clientId,
             dueDate: invoiceDb.dueDate.toISOString().slice(0, 10),
             issueDate: invoiceDb.issueDate.toISOString().slice(0, 10),
@@ -38,7 +72,27 @@ export default function EditInvoices({ invoiceDb, clientDb }: EditProps) {
                     price: item.price,
                 })) ?? [],
         },
+        resolver: zodResolver(schemaEdit),
     });
+
+    const handleUpdateDraft = async (data: invoiceOutputEdit) => {
+        try {
+            await toast.promise(updateDraft(data), {
+                loading: "Saving update",
+                success: "Draft updated!",
+                error: "An error occurred when saving update",
+            });
+        } catch (error) {
+            if (error instanceof Error) {
+                toast.error(error.message);
+            } else {
+                toast.error("Internal server error");
+                console.log(String(error));
+            }
+        } finally {
+            router.push("/invoices");
+        }
+    };
 
     return (
         <div className="p-10 flex-1 overflow-hidden">
@@ -53,6 +107,7 @@ export default function EditInvoices({ invoiceDb, clientDb }: EditProps) {
                 <div className="flex gap-2">
                     <button
                         type="button"
+                        onClick={methods.handleSubmit(handleUpdateDraft)}
                         className="px-2.5 py-1.5 rounded-full text-[14px] bg-secondary text-foreground-secondary flex gap-2 items-center active:scale-98"
                     >
                         <FilePenLine

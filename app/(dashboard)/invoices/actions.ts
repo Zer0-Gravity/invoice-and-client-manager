@@ -7,6 +7,9 @@ import { headers } from "next/headers";
 import toast from "react-hot-toast";
 import { invoiceOutput } from "./_components/NewInvoice";
 import { StatusInvoice } from "@/app/generated/prisma/enums";
+import { Invoice } from "@/app/generated/prisma/client";
+import { invoiceOutputEdit } from "./_components/EditInvoices";
+import { redirect } from "next/navigation";
 
 export async function updateStatus(id: string) {
     try {
@@ -102,6 +105,57 @@ export async function sendInvoice(data: invoiceOutput, status: string) {
                         ? error.message
                         : "Internal server error",
             };
+        }
+    }
+}
+
+export async function updateDraft(data: invoiceOutputEdit) {
+    const session = await auth.api.getSession({ headers: await headers() });
+
+    if (!session) {
+        redirect("/login");
+    }
+
+    //Summaries all item price
+    const subTotal = data.items.reduce((acc, cur) => {
+        return acc + Number(cur.quantity) * Number(cur.price);
+    }, 0);
+
+    //Calculate the price amount based on the discount, and tax
+    const discountAmount = subTotal * (data.discount / 100);
+    const discountPrice = subTotal - discountAmount;
+    const taxAmount = discountPrice * (data.tax / 100);
+    const total = discountPrice + taxAmount;
+
+    try {
+        await prisma.invoice.update({
+            where: { id: data.id, userId: session.user.id },
+            data: {
+                clientId: data.clientId,
+                dueDate: data.dueDate,
+                issueDate: data.issueDate,
+                currency: data.currency,
+                tax: data.tax,
+                discount: data.discount,
+                notes: data.note,
+                subTotal,
+                total,
+                items: {
+                    deleteMany: {},
+                    createMany: {
+                        data: data.items.map((item) => ({
+                            detail: item.detail,
+                            quantity: item.quantity,
+                            price: item.price,
+                            total: item.quantity * item.price,
+                        })),
+                    },
+                },
+            },
+        });
+    } catch (error) {
+        if (error instanceof Error) {
+            console.log(error.message);
         }
     }
 }
