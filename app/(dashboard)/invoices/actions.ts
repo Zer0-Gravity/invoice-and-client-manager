@@ -7,7 +7,6 @@ import { headers } from "next/headers";
 import toast from "react-hot-toast";
 import { invoiceOutput } from "./_components/NewInvoice";
 import { StatusInvoice } from "@/app/generated/prisma/enums";
-import { Invoice } from "@/app/generated/prisma/client";
 import { invoiceOutputEdit } from "./_components/EditInvoices";
 import { redirect } from "next/navigation";
 
@@ -109,7 +108,7 @@ export async function sendInvoice(data: invoiceOutput, status: string) {
     }
 }
 
-export async function updateDraft(data: invoiceOutputEdit) {
+export async function updateDraft(data: invoiceOutputEdit, status: string) {
     const session = await auth.api.getSession({ headers: await headers() });
 
     if (!session) {
@@ -138,6 +137,9 @@ export async function updateDraft(data: invoiceOutputEdit) {
                 tax: data.tax,
                 discount: data.discount,
                 notes: data.note,
+                status: status
+                    ? (status as StatusInvoice)
+                    : StatusInvoice.DRAFT,
                 subTotal,
                 total,
                 items: {
@@ -158,6 +160,8 @@ export async function updateDraft(data: invoiceOutputEdit) {
             console.log(error.message);
         }
     }
+
+    revalidatePath("/invoices");
 }
 
 export async function deleteInvoice(id: string) {

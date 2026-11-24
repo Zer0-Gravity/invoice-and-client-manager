@@ -77,10 +77,29 @@ export default function EditInvoices({ invoiceDb, clientDb }: EditProps) {
 
     const handleUpdateDraft = async (data: invoiceOutputEdit) => {
         try {
-            await toast.promise(updateDraft(data), {
+            await toast.promise(updateDraft(data, "DRAFT"), {
                 loading: "Saving update",
                 success: "Draft updated!",
                 error: "An error occurred when saving update",
+            });
+        } catch (error) {
+            if (error instanceof Error) {
+                toast.error(error.message);
+            } else {
+                toast.error("Internal server error");
+                console.log(String(error));
+            }
+        } finally {
+            router.push("/invoices");
+        }
+    };
+
+    const handleSendInvoice = async (data: invoiceOutputEdit) => {
+        try {
+            await toast.promise(updateDraft(data, "SENT"), {
+                success: "Invoice sended",
+                loading: "Sending an invoices",
+                error: "An error occurred",
             });
         } catch (error) {
             if (error instanceof Error) {
@@ -118,6 +137,7 @@ export default function EditInvoices({ invoiceDb, clientDb }: EditProps) {
                     </button>
                     <button
                         type="submit"
+                        onClick={methods.handleSubmit(handleSendInvoice)}
                         className="px-2.5 py-1.5 rounded-full text-[14px] bg-primary text-foreground-primary flex gap-2 items-center active:scale-98"
                     >
                         <Send
