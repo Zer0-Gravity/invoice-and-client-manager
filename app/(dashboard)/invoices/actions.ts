@@ -164,7 +164,7 @@ export async function updateDraft(data: invoiceOutputEdit, status: string) {
     revalidatePath("/invoices");
 }
 
-export async function deleteInvoice(id: string) {
+export async function deleteInvoice(ids: string[]) {
     const session = await auth.api.getSession({ headers: await headers() });
 
     if (!session) {
@@ -172,7 +172,9 @@ export async function deleteInvoice(id: string) {
     }
 
     try {
-        await prisma.invoice.delete({ where: { userId: session.user.id, id } });
+        await prisma.invoice.deleteMany({
+            where: { userId: session.user.id, id: { in: ids } },
+        });
     } catch (error) {
         if (error instanceof Error) {
             console.log(error.message);

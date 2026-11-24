@@ -1,19 +1,33 @@
 "use client";
 
 import TableComp from "@/components/custom-ui/Table";
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { features } from "@/utils/data-features";
-import { ColumnDef, RowData, useTable } from "@tanstack/react-table";
-import { Plus, Search } from "lucide-react";
+import { ColumnDef, useTable } from "@tanstack/react-table";
+import { table } from "console";
+import { Loader2, Plus, Search, Trash, X } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
+import { useState } from "react";
+import { deleteInvoice } from "../actions";
+import toast from "react-hot-toast";
 
-interface InvoiceTableProps<TData extends RowData> {
+interface InvoiceTableProps<TData extends { id: string }> {
     columns: ColumnDef<typeof features, TData, any>[];
     data: TData[];
 }
 
-export default function InvoiceTable<TData extends RowData>({
+export default function InvoiceTable<TData extends { id: string }>({
     data,
     columns,
 }: InvoiceTableProps<TData>) {
@@ -25,8 +39,32 @@ export default function InvoiceTable<TData extends RowData>({
         globalFilterFn: "equalsString",
     });
 
+    const [alertDeletion, setAlertDeletion] = useState<boolean>(false);
+
     const status =
         (tables.getColumn("status")?.getFilterValue() as string) || "All";
+
+    // get the selected row ids
+    const selectedRow = tables
+        .getSelectedRowModel()
+        .rows.map((item) => item.original.id);
+
+    const handleDeleteInvoice = async () => {
+        try {
+            setAlertDeletion(true);
+            await deleteInvoice(selectedRow);
+            tables.resetRowSelection();
+        } catch (error) {
+            if (error instanceof Error) {
+                toast.error(error.message);
+            } else {
+                toast.error("Internal server error");
+                console.log(String(error));
+            }
+        } finally {
+            setAlertDeletion(false);
+        }
+    };
 
     return (
         <section className="p-10 space-y-4">
@@ -69,6 +107,72 @@ export default function InvoiceTable<TData extends RowData>({
                 </RadioGroup>
 
                 <div className="flex gap-3 items-center">
+                    {selectedRow.length !== 0 && (
+                        <div className="flex gap-5 items-center w-fit p-2 bg-primary/50 rounded-lg border border-primary">
+                            <p className="text-nowrap text-[14px]">{`${selectedRow.length} Item is selected`}</p>
+                            <div className="flex gap-2 items-center">
+                                <Dialog disablePointerDismissal>
+                                    <DialogTrigger className="p-1 hover:bg-red-500/30 rounded-md transition-all">
+                                        <Trash
+                                            size={16}
+                                            className="text-red-500 stroke-3"
+                                        />
+                                    </DialogTrigger>
+                                    <DialogContent
+                                        showCloseButton={false}
+                                        className="w-fit"
+                                    >
+                                        <DialogHeader>
+                                            <DialogTitle>
+                                                Delete Invoice
+                                            </DialogTitle>
+                                            <DialogDescription>
+                                                {`Are you sure to delete ${selectedRow.length}
+                                                invoice?, this change can't
+                                                be undone`}
+                                            </DialogDescription>
+                                        </DialogHeader>
+                                        <DialogFooter>
+                                            <button
+                                                onClick={handleDeleteInvoice}
+                                                className="px-2 py-1 rounded-lg active:scale-96 bg-red-500/40 text-red-500"
+                                            >
+                                                Confirm
+                                            </button>
+                                            <DialogClose className="px-2 py-1 rounded-lg active:scale-96 bg-muted-background text-white">
+                                                Cancel
+                                            </DialogClose>
+                                        </DialogFooter>
+                                    </DialogContent>
+                                </Dialog>
+
+                                <Dialog
+                                    open={alertDeletion}
+                                    onOpenChange={setAlertDeletion}
+                                    disablePointerDismissal
+                                >
+                                    <DialogContent
+                                        showCloseButton={false}
+                                        className="w-fit"
+                                    >
+                                        <div className="flex gap-2 items-center">
+                                            <Loader2
+                                                size={20}
+                                                className="animate-spin"
+                                            />
+                                            <h1>{`Deleting ${selectedRow.length} invoices in progress`}</h1>
+                                        </div>
+                                    </DialogContent>
+                                </Dialog>
+                                <button
+                                    onClick={() => tables.resetRowSelection()}
+                                    className="p-1 hover:bg-primary rounded-md transition-all"
+                                >
+                                    <X size={16} className="stroke-3" />
+                                </button>
+                            </div>
+                        </div>
+                    )}
                     <div className="relative">
                         <input
                             type="text"
