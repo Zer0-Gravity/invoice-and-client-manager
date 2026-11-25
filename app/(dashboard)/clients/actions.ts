@@ -32,3 +32,23 @@ export async function handleNewClient(data: FormData) {
         revalidatePath("/clients");
     }
 }
+
+export async function deleteClient(ids: string[]) {
+    const session = await auth.api.getSession({ headers: await headers() });
+
+    if (!session) {
+        throw new Error("Unauthorized");
+    }
+
+    try {
+        await prisma.client.deleteMany({
+            where: { userId: session.user.id, id: { in: ids } },
+        });
+    } catch (error) {
+        if (error instanceof Error) {
+            console.log(error.message);
+        } else {
+            console.log(String(error));
+        }
+    }
+}

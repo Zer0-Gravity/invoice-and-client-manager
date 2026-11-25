@@ -14,7 +14,6 @@ import {
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { features } from "@/utils/data-features";
 import { ColumnDef, useTable } from "@tanstack/react-table";
-import { table } from "console";
 import { Loader2, Plus, Search, Trash, X } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
