@@ -9,11 +9,6 @@ import { invoiceOutput } from "./_components/NewInvoice";
 import { StatusInvoice } from "@/app/generated/prisma/enums";
 import { invoiceOutputEdit } from "./_components/EditInvoices";
 import { redirect } from "next/navigation";
-import { Resend } from "resend";
-import { DocumentProps, renderToBuffer } from "@react-pdf/renderer";
-import MyDocument from "@/components/custom-ui/SaveToPDF";
-import React from "react";
-import { formatInvoice } from "@/utils/helpers";
 
 export async function updateStatus(id: string) {
     try {
@@ -59,8 +54,6 @@ export async function sendInvoice(data: invoiceOutput, status: string) {
     const taxAmount = discountPrice * (data.tax / 100);
     const total = discountPrice + taxAmount;
 
-    const resend = new Resend(process.env.RESEND_API_KEY);
-
     try {
         //Get the initial number from the user model
         const user = await prisma.user.update({
@@ -70,7 +63,7 @@ export async function sendInvoice(data: invoiceOutput, status: string) {
         });
 
         // Save new invoice into the database
-        const invoice = await prisma.invoice.create({
+        await prisma.invoice.create({
             data: {
                 userId: session.user.id,
                 number: user.invoiceNextNumber - 1,
@@ -103,46 +96,11 @@ export async function sendInvoice(data: invoiceOutput, status: string) {
             include: { items: true },
         });
 
-        //If the status are SENT use Resend to send the invoices
-        if (status === StatusInvoice.SENT) {
-            try {
-                //Get the pdf format using react pdf renderer
-                const pdfBuffer = await renderToBuffer(
-                    React.createElement(MyDocument, {
-                        invoiceDb: invoice,
-                        user: session.user,
-                    }) as React.ReactElement<DocumentProps>,
-                );
-
-                //Send the email via Resend
-                const { error } = await resend.emails.send({
-                    from: `Billing <onboarding@resend.dev>`,
-                    to: [invoice.clientEmail],
-                    subject: `Invoice #${formatInvoice(invoice.number)}`,
-                    html: `<p>Hi ${invoice.clientName},</p>
-                           <p>Here are your invoice from our latest deal</p>
-                           <p>Thank you</p>`,
-                    //Put an pdf attachment based on the pdfBuffer
-                    attachments: [
-                        {
-                            filename: `Invoice-${formatInvoice(invoice.number)}.pdf`,
-                            content: pdfBuffer,
-                        },
-                    ],
-                });
-
-                if (error) throw new Error(error?.message);
-            } catch (error) {
-                console.log("Invoice saved but email not: ", error);
-                return {
-                    success: true,
-                    emailSent: false,
-                    error: "Invoice saved, but email could not be sent",
-                };
-            }
-        }
-
-        return { success: true, emailSent: status === StatusInvoice.SENT };
+        return {
+            success: true,
+            emailSent: false,
+            error: "Invoice is saved, Download the PDF to send it",
+        };
     } catch (error) {
         if (error instanceof Error) {
             console.error("Sending invoice to database error: ", error);

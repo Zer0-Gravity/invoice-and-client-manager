@@ -158,7 +158,7 @@ export default function NewInvoice({
                             size={14}
                             className={`${methods.formState.isSubmitting && "animate-bounce"}`}
                         />
-                        <span>Send Invoice</span>
+                        <span>Save Invoice</span>
                     </button>
                 </div>
             </header>
