@@ -31,11 +31,18 @@ export default function InvoiceTable<TData extends { id: string }>({
     columns,
 }: InvoiceTableProps<TData>) {
     const filter = ["All", "Paid", "Draft", "Sent", "Overdue"];
+
     const tables = useTable({
         data,
         columns,
         features,
         globalFilterFn: "equalsString",
+        initialState: {
+            pagination: {
+                pageIndex: 0,
+                pageSize: 5,
+            },
+        },
     });
 
     const [alertDeletion, setAlertDeletion] = useState<boolean>(false);

@@ -33,6 +33,12 @@ export default function ClientTable<TData extends { id: string }>({
         columns,
         features,
         globalFilterFn: "includeString",
+        initialState: {
+            pagination: {
+                pageIndex: 0,
+                pageSize: 5,
+            },
+        },
     });
 
     const [alertDeletion, setAlertDeletion] = useState<boolean>(false);

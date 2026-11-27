@@ -15,6 +15,13 @@ import {
 } from "../ui/table";
 import { features } from "@/utils/data-features";
 import { ChevronLeft, ChevronRight, Frown } from "lucide-react";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "../ui/select";
 
 interface TableProps<TData extends RowData> {
     tables: ReactTableType<typeof features, TData>;
@@ -73,15 +80,37 @@ export default function TableComp<TData extends RowData>({
             <div className="flex justify-between p-4 bg-card rounded-b-[15px]">
                 <p className="text-[14px] text-muted-foreground">{`Showing page ${tables.atoms.pagination.get().pageIndex + 1} out of ${tables.getPageCount()}`}</p>
                 <div className="flex gap-2 items-center">
+                    <div className="flex gap-2 items-center">
+                        <p className="text-[14px] text-muted-foreground">
+                            Page size
+                        </p>
+                        <Select
+                            value={tables.atoms.pagination.get().pageSize}
+                            onValueChange={(val) =>
+                                tables.setPageSize(Number(val))
+                            }
+                        >
+                            <SelectTrigger className="h-6.5!">
+                                <SelectValue placeholder="0" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {[5, 10, 15, 20].map((page, index) => (
+                                    <SelectItem key={index} value={page}>
+                                        {page}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
                     <button
-                        onClick={() => tables.getCanPreviousPage()}
+                        onClick={() => tables.previousPage()}
                         disabled={!tables.getCanPreviousPage()}
                         className="p-1 border border-muted-foreground rounded-md disabled:text-muted-foreground"
                     >
                         <ChevronLeft size={16} />
                     </button>
                     <button
-                        onClick={() => tables.getCanNextPage()}
+                        onClick={() => tables.nextPage()}
                         disabled={!tables.getCanNextPage()}
                         className="p-1 border border-muted-foreground rounded-md disabled:text-muted-foreground"
                     >

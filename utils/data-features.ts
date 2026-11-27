@@ -2,6 +2,7 @@ import {
     cellSelectionFeature,
     columnFilteringFeature,
     createFilteredRowModel,
+    createPaginatedRowModel,
     filterFn_equalsString,
     filterFn_includesString,
     globalFilteringFeature,
@@ -17,6 +18,7 @@ export const features = tableFeatures({
     globalFilteringFeature,
     columnFilteringFeature,
     filteredRowModel: createFilteredRowModel(),
+    paginatedRowModel: createPaginatedRowModel(),
     filterFns: {
         includeString: filterFn_includesString,
         equalsString: filterFn_equalsString,
