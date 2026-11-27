@@ -44,6 +44,8 @@ export async function deleteClient(ids: string[]) {
         await prisma.client.deleteMany({
             where: { userId: session.user.id, id: { in: ids } },
         });
+
+        revalidatePath("/clients")
     } catch (error) {
         if (error instanceof Error) {
             console.log(error.message);

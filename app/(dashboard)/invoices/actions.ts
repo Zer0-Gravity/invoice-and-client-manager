@@ -110,17 +110,19 @@ export async function sendInvoice(data: invoiceOutput, status: string) {
                 const pdfBuffer = await renderToBuffer(
                     React.createElement(MyDocument, {
                         invoiceDb: invoice,
+                        user: session.user,
                     }) as React.ReactElement<DocumentProps>,
                 );
 
                 //Send the email via Resend
                 const { error } = await resend.emails.send({
-                    from: `Billing from ${session.user.businessName} <billing@mercurio.finance.com>`,
-                    to: [invoice.clientName],
+                    from: `Billing <onboarding@resend.dev>`,
+                    to: [invoice.clientEmail],
                     subject: `Invoice #${formatInvoice(invoice.number)}`,
                     html: `<p>Hi ${invoice.clientName},</p>
                            <p>Here are your invoice from our latest deal</p>
                            <p>Thank you</p>`,
+                    //Put an pdf attachment based on the pdfBuffer
                     attachments: [
                         {
                             filename: `Invoice-${formatInvoice(invoice.number)}.pdf`,
@@ -147,6 +149,7 @@ export async function sendInvoice(data: invoiceOutput, status: string) {
 
             return {
                 success: false,
+                emailSent: false,
                 error:
                     error instanceof Error
                         ? error.message

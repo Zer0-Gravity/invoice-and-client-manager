@@ -64,12 +64,7 @@ export default function InvoiceDetail({ id }: { id: string }) {
         }
     };
 
-    const { data: user, error } = authClient.useSession();
-
-    if (error) {
-        toast.error("Unauthorized");
-        return;
-    }
+    const { data: user } = authClient.useSession();
 
     const discountAmount =
         Number(invoice?.subTotal) * (Number(invoice?.discount) / 100);
@@ -304,45 +299,37 @@ export default function InvoiceDetail({ id }: { id: string }) {
                                                 Save your invoce to PDF
                                             </DialogDescription>
                                         </DialogHeader>
-                                        <PDFViewer
-                                            className="w-full h-[70vh]"
-                                            showToolbar={false}
-                                        >
-                                            <MyDocument invoiceDb={invoice} />
-                                        </PDFViewer>
-                                        <DialogFooter>
-                                            <PDFDownloadLink
-                                                document={
-                                                    <MyDocument
-                                                        invoiceDb={invoice}
-                                                    />
-                                                }
-                                                fileName={`${formatInvoice(invoice.number)}.pdf`}
-                                                className="bg-primary px-2 py-1 rounded-full active:scale-98"
+                                        {user && (
+                                            <PDFViewer
+                                                className="w-full h-[70vh]"
+                                                showToolbar={false}
                                             >
-                                                {({ loading }) =>
-                                                    loading ? (
-                                                        <div className="flex gap-2 items-center text-foreground-primary">
-                                                            <Loader2
-                                                                size={14}
-                                                                className="animate-spin"
-                                                            />
-                                                            <p className="animate-bounce">
-                                                                Downloading...
-                                                            </p>
-                                                        </div>
-                                                    ) : (
-                                                        <div className="flex gap-2 items-center text-foreground-primary">
-                                                            <Download
-                                                                size={14}
-                                                            />
-                                                            <p className="text-[14px]">
-                                                                Download PDF
-                                                            </p>
-                                                        </div>
-                                                    )
-                                                }
-                                            </PDFDownloadLink>
+                                                <MyDocument
+                                                    invoiceDb={invoice}
+                                                    user={user.user}
+                                                />
+                                            </PDFViewer>
+                                        )}
+                                        <DialogFooter>
+                                            {user && (
+                                                <PDFDownloadLink
+                                                    document={
+                                                        <MyDocument
+                                                            invoiceDb={invoice}
+                                                            user={user.user}
+                                                        />
+                                                    }
+                                                    fileName={`${formatInvoice(invoice.number)}.pdf`}
+                                                    className="bg-primary px-2 py-1 rounded-full active:scale-98"
+                                                >
+                                                    <div className="flex gap-2 items-center text-foreground-primary">
+                                                        <Download size={14} />
+                                                        <p className="text-[14px]">
+                                                            Download PDF
+                                                        </p>
+                                                    </div>
+                                                </PDFDownloadLink>
+                                            )}
                                         </DialogFooter>
                                     </DialogContent>
                                 </Dialog>

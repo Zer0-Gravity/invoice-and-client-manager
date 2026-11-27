@@ -9,18 +9,19 @@ import {
 } from "@react-pdf/renderer";
 import { InvoiceData } from "./InvoiceDetail";
 import { formatInvoice, formattedNumber } from "@/utils/helpers";
-import { authClient } from "@/lib/auth-client";
 import { format } from "date-fns";
+import { authClient } from "@/lib/auth-client";
+
+type sessionUser = NonNullable<
+    ReturnType<typeof authClient.useSession>["data"]
+>["user"];
 
 interface PdfProps {
     invoiceDb: InvoiceData;
+    user: sessionUser;
 }
 
-export default function MyDocument({ invoiceDb }: PdfProps) {
-    const { data: user } = authClient.useSession();
-
-    if (!user) return;
-
+export default function MyDocument({ invoiceDb, user }: PdfProps) {
     const pdfColors = {
         primary: "#df6035",
         secondary: "#2f4b79",
@@ -88,10 +89,10 @@ export default function MyDocument({ invoiceDb }: PdfProps) {
                             gap: 10,
                         }}
                     >
-                        {user.user.image && (
+                        {user.image && (
                             // eslint-disable-next-line jsx-a11y/alt-text
                             <Image
-                                src={user.user.image}
+                                src={user.image}
                                 style={{
                                     width: 40,
                                     height: 40,
@@ -125,10 +126,8 @@ export default function MyDocument({ invoiceDb }: PdfProps) {
                         <View style={{ flexDirection: "column", gap: 5 }}>
                             <Text
                                 style={styles.textHeader}
-                            >{`${user.user.firstName} ${user.user.lastName}`}</Text>
-                            <Text style={styles.textMuted}>
-                                {user.user.email}
-                            </Text>
+                            >{`${user.firstName} ${user.lastName}`}</Text>
+                            <Text style={styles.textMuted}>{user.email}</Text>
                         </View>
                     </View>
                 </View>
@@ -175,7 +174,7 @@ export default function MyDocument({ invoiceDb }: PdfProps) {
                             Bill from
                         </Text>
                         <Text style={styles.textHeader}>
-                            {user.user.businessName ?? "-"}
+                            {user.businessName ?? "-"}
                         </Text>
                     </View>
                 </View>

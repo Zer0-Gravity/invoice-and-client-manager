@@ -76,21 +76,31 @@ export default function NewInvoice({
     });
 
     const handleSendInvoice = async (data: invoiceOutput) => {
+        const promise = sendInvoice(data, "SENT").then((res) => {
+            if (!res?.success)
+                throw new Error(res?.error ?? "Failed to save into database");
+            if (!res.emailSent)
+                throw new Error(
+                    res.error ?? "Invoice saved but email was not sent",
+                );
+            return res;
+        });
+
+        toast.promise(promise, {
+            loading: "Sending invoice...",
+            success: "Invoice sent",
+            error: (err) =>
+                err instanceof Error ? err.message : "Failed to send invoice",
+        });
+
         try {
-            await toast.promise(sendInvoice(data, "SENT"), {
-                success: "Invoice sended",
-                loading: "Sending an invoices",
-                error: "An error occurred",
-            });
+            await promise;
+            methods.reset();
         } catch (error) {
             if (error instanceof Error) {
-                toast.error(error.message);
-            } else {
-                toast.error("Internal server error");
-                console.log(String(error));
+                console.log(error.message);
             }
         } finally {
-            methods.reset();
             router.push("/invoices");
         }
     };
