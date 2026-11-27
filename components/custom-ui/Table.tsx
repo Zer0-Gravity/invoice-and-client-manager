@@ -24,9 +24,9 @@ export default function TableComp<TData extends RowData>({
     tables,
 }: TableProps<TData>) {
     return (
-        <div>
-            <Table className="border overflow-hidden rounded-t-[15px]">
-                <TableHeader className="bg-card [&_tr]:border-muted-foreground/30">
+        <div className="flex-1 min-h-0 flex flex-col overflow-hidden rounded-[15px]">
+            <Table className="flex-1 min-h-0 overflow-auto scroll-style">
+                <TableHeader className="sticky top-0 z-10 bg-card [&_tr]:border-muted-foreground/40">
                     {tables.getHeaderGroups().map((headerGroups) => (
                         <TableRow key={headerGroups.id}>
                             {headerGroups.headers.map((headers) => (
@@ -40,7 +40,7 @@ export default function TableComp<TData extends RowData>({
                     ))}
                 </TableHeader>
 
-                <TableBody className="[&_tr]:border-muted-foreground/20">
+                <TableBody className="[&_tr]:border-muted-foreground/2 h-full">
                     {tables.getRowModel().rows.length !== 0 ? (
                         tables.getRowModel().rows.map((row) => (
                             <TableRow key={row.id} className="group">

@@ -59,7 +59,7 @@ export default function ClientTable<TData extends { id: string }>({
     };
 
     return (
-        <section className="px-10 py-2 space-y-4">
+        <section className="px-10 py-2 flex-1 flex flex-col gap-4">
             <div className="flex justify-between">
                 <div className="flex gap-5 items-center">
                     <div className="relative">

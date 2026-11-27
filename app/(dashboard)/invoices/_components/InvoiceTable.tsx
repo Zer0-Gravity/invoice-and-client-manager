@@ -66,7 +66,7 @@ export default function InvoiceTable<TData extends { id: string }>({
     };
 
     return (
-        <section className="p-10 space-y-4">
+        <section className="p-10 min-h-0 flex-1 flex flex-col gap-4">
             <div className="flex justify-between">
                 <RadioGroup
                     value={status ?? ""}
@@ -198,6 +198,7 @@ export default function InvoiceTable<TData extends { id: string }>({
                     </Link>
                 </div>
             </div>
+
             <TableComp tables={tables} />
         </section>
     );
