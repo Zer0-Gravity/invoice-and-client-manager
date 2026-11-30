@@ -21,7 +21,12 @@ const validatorSchema = z.object({
                 ? "Last name is required!"
                 : "Invalid input",
     }),
-    businessName: z.string().optional(),
+    businessName: z.string({
+        error: (issue) =>
+            issue.input === undefined
+                ? "Business name required"
+                : "Invalid input",
+    }),
     currency: z.string().optional(),
     phone: z.string().optional(),
     address: z.string().optional(),

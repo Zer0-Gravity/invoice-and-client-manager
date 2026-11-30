@@ -3,9 +3,11 @@ import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { authClient } from "@/lib/auth-client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function AccountProfile() {
     const { data: user, isPending, error } = authClient.useSession();
+    const router = useRouter();
 
     if (isPending)
         return (
@@ -58,7 +60,12 @@ export default function AccountProfile() {
                         <p>Account Setting</p>
                     </Link>
                     <button
-                        onClick={() => authClient.signOut()}
+                        onClick={() =>
+                            authClient.signOut(
+                                { callbackURL: "/login" },
+                                { onSuccess: () => router.push("/login") },
+                            )
+                        }
                         className="group p-2 bg-red-500/30 border border-red-500 w-full rounded-md flex items-center gap-2 justify-center hover:bg-red-500 transition-colors"
                     >
                         <LogOut

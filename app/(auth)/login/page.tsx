@@ -8,9 +8,14 @@ import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { authClient } from "@/lib/auth-client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import LoadingState from "../_components/LoadingState";
+import { useRouter } from "next/navigation";
+
+interface OnBoardType {
+    onboard: boolean;
+}
 
 const validatorSchema = z.object({
     email: z
@@ -38,14 +43,38 @@ export default function Login() {
     });
 
     const [isLoading, setIsLoading] = useState<boolean>(false);
+    const router = useRouter();
 
     const handleLogin = async (data: loginData) => {
         setIsLoading(true);
-        const { error } = await authClient.signIn.email({
-            email: data.email,
-            password: data.password,
-            callbackURL: "/dashboard",
-        });
+        const { error } = await authClient.signIn.email(
+            {
+                email: data.email,
+                password: data.password,
+            },
+            {
+                onSuccess: async () => {
+                    //Check the if the user already visit onboarding page
+                    try {
+                        const res = await fetch("/api/onboard");
+                        if (!res.ok) {
+                            throw new Error(
+                                "Failed to fetch onboarding status",
+                            );
+                        }
+
+                        const { onboard }: OnBoardType = await res.json();
+
+                        router.push(onboard ? "/dashboard" : "/boarding");
+                    } catch (error) {
+                        if (error instanceof Error) {
+                            toast.error(error.message);
+                            console.log(error.message);
+                        }
+                    }
+                },
+            },
+        );
 
         if (error) {
             setIsLoading(false);

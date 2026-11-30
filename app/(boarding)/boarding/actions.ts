@@ -1,3 +1,5 @@
+"use server";
+
 import { auth } from "@/lib/auth";
 import { boardingData } from "./page";
 import { headers } from "next/headers";
@@ -17,10 +19,11 @@ export async function updateUser(data: boardingData) {
             data: {
                 firstName: data.firstName,
                 lastName: data.lastName,
-                businessName: data.lastName ? data.lastName : "",
+                businessName: data.businessName,
                 defaultCurrency: data.currency ? data.currency : "",
                 phone: data.phone ? data.phone : "",
                 address: data.address ? data.address : "",
+                onboard: true,
             },
         });
     } catch (error) {

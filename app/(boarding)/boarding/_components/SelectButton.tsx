@@ -8,7 +8,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { currency } from "@/utils/json";
+import { currencyDatabase } from "@/utils/json";
 import { Controller, useFormContext } from "react-hook-form";
 
 export default function SelectCurrency() {
@@ -29,7 +29,7 @@ export default function SelectCurrency() {
                         </SelectTrigger>
                         <SelectContent className="bg-card">
                             <SelectGroup>
-                                {currency.map((items, index) => (
+                                {currencyDatabase.map((items, index) => (
                                     <SelectItem
                                         key={index}
                                         value={items.value}
