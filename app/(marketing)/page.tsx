@@ -1,17 +1,13 @@
+import Header from "./components/Header";
+import Hero from "./components/Hero";
+
 export default async function Marketing() {
   return (
-    <div>
-      <header>
-        <h1>Mercurio</h1>
-        <div>
-          <button>Login</button>
-          <button>Register</button>
-        </div>
-      </header>
-{/* Hero */}
-      <section>
-
-      </section>
-    </div>
+    <main className="p-5 w-full">
+      <div className="w-[80%] m-auto space-y-10">
+        <Header/>
+        <Hero/>
+      </div>
+    </main>
   );
 }
