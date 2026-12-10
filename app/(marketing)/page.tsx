@@ -2,6 +2,7 @@ import Content from "./components/Content";
 import Features from "./components/Features";
 import Header from "./components/Header";
 import Hero from "./components/Hero";
+import HowItWorks from "./components/HowItWorks";
 
 export default async function Marketing() {
   return (
@@ -11,6 +12,7 @@ export default async function Marketing() {
         <Hero/>
         <Content/>
         <Features/>
+        <HowItWorks/>
       </div>
     </main>
   );
