@@ -3,6 +3,7 @@ import Features from "./components/Features";
 import Header from "./components/Header";
 import Hero from "./components/Hero";
 import HowItWorks from "./components/HowItWorks";
+import WhyChooseUs from "./components/WhyChooseUs";
 
 export default async function Marketing() {
   return (
@@ -13,6 +14,7 @@ export default async function Marketing() {
         <Content/>
         <Features/>
         <HowItWorks/>
+        <WhyChooseUs/>
       </div>
     </main>
   );

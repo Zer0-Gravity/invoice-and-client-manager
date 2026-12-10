@@ -5,7 +5,7 @@ export default function HowItWorks() {
     <section className="flex flex-col gap-10 my-30 items-center">
       <div className="flex flex-col items-center">
         <h1 className="text-[40px] font-semibold">How It Works?</h1>
-        <p className="text-muted-foreground text-[16px]">
+        <p className="text-muted-foreground text-[14px]">
           Learn how our platform can help you manage your clients and invoices
         </p>
       </div>

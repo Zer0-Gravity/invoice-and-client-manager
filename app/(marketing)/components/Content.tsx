@@ -7,7 +7,7 @@ export default function Content() {
         <h1 className="text-[40px] font-semibold">
           All your business finances in one place
         </h1>
-        <p className="text-foreground text-[14px] max-w-[600px] my-5 text-center">
+        <p className="text-muted-foreground text-[14px] max-w-[600px] my-5 text-center">
           Mercurio is an all-in-one financial management platform designed to
           simplify how you run your business. Manage clients, create invoices,
           monitor payments, and track your financial progress without switching
