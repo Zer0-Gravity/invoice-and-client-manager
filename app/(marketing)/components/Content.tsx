@@ -2,7 +2,7 @@ import Image from "next/image";
 
 export default function Content() {
   return (
-    <section className="flex flex-col gap-10 my-10 items-center">
+    <section className="flex flex-col gap-10 my-20 items-center">
       <div className="flex flex-col items-center">
         <h1 className="text-[40px] font-semibold">
           All your business finances in one place
