@@ -1,19 +1,38 @@
-"use client"
+"use client";
 
 import { authClient } from "@/lib/auth-client";
+import { Loader2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import toast from "react-hot-toast";
 
 export default function Hero() {
+  const route = useRouter();
+  const [isLoading, setIsLoading] = useState(false);
+
   const handleDemoClick = async () => {
-    const { error } = await authClient.signIn.anonymous();
+    setIsLoading(true);
+    try {
+      const { error } = await authClient.signIn.anonymous();
 
-    if(error) {
-      toast.error("Failed to sign in anonymously. Please try again.");
+      if (error) {
+        toast.error("Failed to sign in anonymously. Please try again.");
+        return
+      }
+
+      route.push("/dashboard");
+    } catch (error) {
+      if (error instanceof Error) {
+        toast.error(`An error occurred: ${error.message}`);
+      } else {
+        console.log(String(error));
+      }
+    } finally {
+      setIsLoading(false);
     }
-  }
-
+  };
 
   return (
     <section className="flex flex-col gap-10 my-30">
@@ -31,14 +50,18 @@ export default function Hero() {
           </p>
 
           <div className="flex items-center gap-4">
-            <Link href={"/login"} className="w-[200px] h-[40px] rounded-full bg-primary font-semibold text-foreground-primary flex items-center justify-center ">
+            <Link
+              href={"/login"}
+              className="w-[200px] h-[40px] rounded-full bg-primary font-semibold text-foreground-primary flex items-center justify-center active:scale-98 cursor-pointer text-[14px]"
+            >
               Start Now
             </Link>
-            <button 
-              className="w-[200px] h-[40px] rounded-full bg-secondary p-2 font-semibold text-nowrap text-foreground-secondary"
+            <button
+              className="w-[200px] h-[40px] rounded-full bg-secondary p-2 font-semibold text-foreground-secondary flex items-center justify-center active:scale-98 cursor-pointer text-[14px]"
               onClick={handleDemoClick}
+              disabled={isLoading}
             >
-              Try Demo
+              {isLoading ? <div className="flex gap-2 items-center"><Loader2 size={20} className="animate-spin"/><p className="select-none">Loading demo</p></div> : <p>Try Demo</p>}
             </button>
           </div>
         </div>

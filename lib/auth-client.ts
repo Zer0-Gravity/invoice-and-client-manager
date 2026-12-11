@@ -3,6 +3,5 @@ import { anonymousClient, inferAdditionalFields } from "better-auth/client/plugi
 import { auth } from "./auth";
 
 export const authClient = createAuthClient({
-    baseURL: "http://localhost:3000",
     plugins: [inferAdditionalFields<typeof auth>(), anonymousClient()],
 });

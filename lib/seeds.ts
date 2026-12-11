@@ -27,7 +27,7 @@ export async function seedDatabase(userId: string) {
       data: {
         userId,
         clientId: client.id,
-        invoiceNumber,
+        number: invoiceNumber,
         clientName: client.businessName,
         clientEmail: client.email,
         clientAddress: client.address ?? "",

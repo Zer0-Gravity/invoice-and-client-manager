@@ -16,14 +16,35 @@ export const auth = betterAuth({
       lastName: { type: "string", required: false },
       defaultCurrency: { type: "string", required: false },
       businessName: { type: "string", required: false },
-      isAnonymous: { type: "boolean", required: false, default: false },
     },
   },
   databaseHooks: {
     user: {
       create: {
+        //Update the onboard user to true
+        before: async (user) => {
+          const isAnonymous = (user as {isAnonymous?: boolean}).isAnonymous
+
+          if(isAnonymous) {
+            return {
+              data: {
+                ...user,
+                onboard: true,
+                bussinessName: "Demo Business",
+                defaultCurrency: "USD",
+              }
+            }
+          }
+        },
+
         after: async (user) => {
-          await seedDatabase(user.id)
+          try {
+            await seedDatabase(user.id)
+          } catch (error) {
+           if(error instanceof Error) {
+             console.error("Error seeding database:", error.message);
+           }
+          }
         }
       }
     }
