@@ -1,7 +1,20 @@
+"use client"
+
+import { authClient } from "@/lib/auth-client";
 import Image from "next/image";
 import Link from "next/link";
+import toast from "react-hot-toast";
 
 export default function Hero() {
+  const handleDemoClick = async () => {
+    const { error } = await authClient.signIn.anonymous();
+
+    if(error) {
+      toast.error("Failed to sign in anonymously. Please try again.");
+    }
+  }
+
+
   return (
     <section className="flex flex-col gap-10 my-30">
       <div className="flex items-center justify-between gap-10">
@@ -21,7 +34,10 @@ export default function Hero() {
             <Link href={"/login"} className="w-[200px] h-[40px] rounded-full bg-primary font-semibold text-foreground-primary flex items-center justify-center ">
               Start Now
             </Link>
-            <button className="w-[200px] h-[40px] rounded-full bg-secondary p-2 font-semibold text-nowrap text-foreground-secondary">
+            <button 
+              className="w-[200px] h-[40px] rounded-full bg-secondary p-2 font-semibold text-nowrap text-foreground-secondary"
+              onClick={handleDemoClick}
+            >
               Try Demo
             </button>
           </div>

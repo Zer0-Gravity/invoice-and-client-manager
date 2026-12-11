@@ -20,17 +20,18 @@ enum StatusInvoice {
 }
 
 model User {
-  id              String  @id @default(uuid())
+  id              String   @id @default(uuid())
   firstName       String?
   lastName        String?
-  email           String  @unique
+  email           String   @unique
   name            String
   businessName    String?
   address         String?
   phone           String?
   defaultCurrency String?
   logo            String?
-  onboard         Boolean @default(false)
+  onboard         Boolean  @default(false)
+  isAnonymous     Boolean? @default(false)
 
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
