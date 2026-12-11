@@ -54,7 +54,7 @@ export default function Footer() {
       <div className="h-0.5 bg-primary rounded-full w-full"/>
       <div className="flex justify-between">
         <p className="text-[14px]">
-          &copy; {new Date().getFullYear()} Mercurio App.
+          &copy; 2026 Mercurio App.
         </p>
         <p className="flex text-[14px] gap-2 items-center">
           Made with{" "}

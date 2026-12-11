@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 
 export default function Hero() {
   return (
@@ -17,10 +18,10 @@ export default function Hero() {
           </p>
 
           <div className="flex items-center gap-4">
-            <button className="w-[160px] rounded-full bg-primary p-2 font-semibold text-nowrap text-foreground-primary">
+            <Link href={"/login"} className="w-[200px] h-[40px] rounded-full bg-primary font-semibold text-foreground-primary flex items-center justify-center ">
               Start Now
-            </button>
-            <button className="w-[160px] rounded-full bg-secondary p-2 font-semibold text-nowrap text-foreground-secondary">
+            </Link>
+            <button className="w-[200px] h-[40px] rounded-full bg-secondary p-2 font-semibold text-nowrap text-foreground-secondary">
               Try Demo
             </button>
           </div>
