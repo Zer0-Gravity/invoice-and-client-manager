@@ -33,3 +33,11 @@ export const cards = [
     { key: "overdue", label: "Overdue", Icon: TrendingDown, color: "text-red-600" },
     { key: "thisMonth", label: "This month revenue", Icon: CalendarDays, color: "text-blue-700" },
 ] as const;
+
+
+export const STATUSES = [
+  { key: "DRAFT", label: "Draft", bg: "bg-gray-400", text: "text-gray-400" },
+  { key: "SENT", label: "Sent", bg: "bg-blue-700", text: "text-blue-700" },
+  { key: "PAID", label: "Paid", bg: "bg-green-500", text: "text-green-500" },
+  { key: "OVERDUE", label: "Overdue", bg: "bg-red-500", text: "text-red-500" },
+] as const;

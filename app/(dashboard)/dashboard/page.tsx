@@ -7,9 +7,10 @@ import prisma from "@/lib/prisma";
 import { format } from "date-fns";
 import { cards, StatusStyle } from "@/utils/json";
 import { StatusInvoice } from "@/app/generated/prisma/client";
-import { PackageOpen, TrendingUp } from "lucide-react";
+import { PackageOpen, TrendingUp, UsersRound } from "lucide-react";
 import { formattedNumber, getRate, sumInvoiceAmount } from "@/utils/helpers";
 import { RevenueCard } from "./_components/RevenueCard";
+import StatusCard from "./_components/StatusCard";
 
 export const instant = false;
 
@@ -98,10 +99,11 @@ export default async function Dashboard() {
   return (
     <PageWrapper>
       <section className="p-5 flex h-full justify-center overflow-y-auto scroll-none">
-        <div className="h-full">
+        <div className="h-full space-y-2">
           <RevenueCard userId={session.user.id} currency={currency} />
-          <div>
+          <div className="flex gap-2 items-center">
             <LineChartComp data={chartData} currency={currency} />
+            <StatusCard/>
           </div>
 
           <div className="attention h-full min-h-125 overflow-hidden">

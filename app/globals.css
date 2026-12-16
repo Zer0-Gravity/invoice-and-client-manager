@@ -78,69 +78,34 @@
     display: grid;
     grid-template-columns: 1fr;
     grid-template-areas:
-        "line"
-        "line"
-        "pie"
-        "client"
-        "draft"
-        "revenue"
-        "attention"
-        "attention"
-        "top";
+    "revenue" "revenue"
+    "graph" "status"
+    "attention" "top";
     gap: 0.73rem;
-
-    .line-chart {
-        grid-area: line;
-        background-color: var(--color-card);
-    }
-
-    .pie {
-        grid-area: pie;
-        background-color: var(--color-card);
-    }
-
-    .client {
-        grid-area: client;
-        background-color: var(--color-card);
-        padding: 8px;
-        border-radius: 8px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-
-    .draft {
-        grid-area: draft;
-        background-color: var(--color-card);
-        padding: 8px;
-        border-radius: 8px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
 
     .revenue {
         grid-area: revenue;
         background-color: var(--color-card);
-        padding: 8px;
-        border-radius: 8px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
+    }
+
+    .graph {
+        grid-area: graph;
+        background-color: var(--color-card);
+    }
+
+    .status {
+        grid-area: status;
+        background-color: var(--color-card);
     }
 
     .attention {
         grid-area: attention;
         background-color: var(--color-card);
-        padding: 8px;
-        border-radius: 8px;
     }
 
     .top {
         grid-area: top;
         background-color: var(--color-card);
-        padding: 8px;
-        border-radius: 8px;
     }
 }
 
