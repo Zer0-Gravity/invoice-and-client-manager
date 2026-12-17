@@ -59,7 +59,7 @@ export default async function StatusCard() {
       <ul className="space-y-1">
         {rows.map((row) => (
           <li key={row.key} className="flex items-center justify-between">
-            <span className={`flex items-center gap-2 ${row.text}`}>
+            <span className={`flex items-center gap-2 ${row.text} font-semibold`}>
               <span className={`size-2 rounded-full ${row.bg}`} />
               {row.label}
             </span>

@@ -4,12 +4,13 @@ import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import prisma from "@/lib/prisma";
 import { differenceInCalendarDays, format } from "date-fns";
-import { formattedNumber } from "@/utils/helpers";
 import { RevenueCard } from "./_components/RevenueCard";
 import StatusCard from "./_components/StatusCard";
 import NeedAttention from "./_components/Table/NeedAttention";
 import { columns } from "./_components/Table/ColumnNeed";
 import { getRate } from "@/utils/revenue";
+import TopClients from "./_components/Table/TopClients";
+import { columnsTop } from "./_components/Table/ColumnTop";
 
 export const instant = false;
 
@@ -31,18 +32,23 @@ export default async function Dashboard() {
   const currency = session.user.defaultCurrency ?? "USD";
   const userId = session.user.id;
 
-  const clientDb = await prisma.client.findMany({
-    where: { userId: session.user.id },
-    include: {
-      invoices: { select: { total: true, status: true, currency: true } },
-    },
-  });
-
-  const [invoices] = await Promise.all([
+  const [invoices, clients] = await Promise.all([
     prisma.invoice.findMany({
       where: { userId, status: "OVERDUE" },
       select: { clientName: true, dueDate: true, currency: true, total: true },
-      orderBy: {dueDate: "asc"}
+      orderBy: { dueDate: "asc" },
+    }),
+
+    prisma.client.findMany({
+      where: { userId },
+      select: {
+        businessName: true,
+        email: true,
+        invoices: {
+          where: { status: "PAID" },
+          select: { total: true, currency: true },
+        },
+      },
     }),
   ]);
 
@@ -94,12 +100,33 @@ export default async function Dashboard() {
     revenue: Math.round(monthlyTotal[i]),
   }));
 
-
-  //Get the sanitized data for the column need attention
+  //Get the sanitized data for the table attention
   const invoicesData = invoices.map((inv) => ({
     ...inv,
-    overdueBy: Math.max(0, differenceInCalendarDays(new Date(), inv.dueDate))
-  }))
+    overdueBy: Math.max(0, differenceInCalendarDays(new Date(), inv.dueDate)),
+  }));
+
+  //Get the sanitized data for top client
+  const topClients = clients
+    .flatMap((client) => {
+      const byCurrency: Record<string, { count: number; total: number }> = {};
+
+      for (const i of client.invoices) {
+        byCurrency[i.currency] ??= { count: 0, total: 0 };
+        byCurrency[i.currency].count += 1;
+        byCurrency[i.currency].total += Number(i.total);
+      }
+
+      return Object.entries(byCurrency).map(([currency, { count, total }]) => ({
+        clientName: client.businessName,
+        clientEmail: client.email,
+        invoiceTotal: count,
+        total,
+        currency,
+      }));
+    })
+    .sort((a, b) => b.invoiceTotal - a.invoiceTotal)
+    .slice(0, 5);
 
   return (
     <PageWrapper>
@@ -116,53 +143,9 @@ export default async function Dashboard() {
               <p className="font-medium mb-3">Need Attention</p>
               <NeedAttention columns={columns} data={invoicesData} />
             </div>
-            <div className="top h-full min-h-125 overflow-hidden bg-card p-2 flex-1">
+            <div className="top h-fit overflow-hidden bg-card p-2 flex-1">
               <p className="font-medium mb-2">Top Client</p>
-
-              <div className="overflow-y-auto min-h-0 h-full scroll-none flex flex-col gap-2">
-                {clientDb
-                  //Filter client based their invoices status
-                  .filter((client) =>
-                    client.invoices.some((data) => data.status === "PAID"),
-                  )
-                  //Pre calculate the array total and make it array copt
-                  .map((data) => ({
-                    ...data,
-                    totalClientHasPaid: data.invoices.reduce(
-                      (acc, cur) => acc + cur.total,
-                      0,
-                    ),
-                  }))
-                  //Short based on their higher value
-                  .sort((a, b) => b.invoices.length - a.invoices.length)
-                  //display the data
-                  .map((data) => {
-                    const invCurrency = data.invoices[0].currency;
-
-                    return (
-                      <div
-                        key={data.id}
-                        className="h-15 flex justify-between bg-base p-2 items-center rounded-md"
-                      >
-                        <div>
-                          <h1 className="font-bold">{data.businessName}</h1>
-                          <p className="text-muted-foreground text-[14px]">
-                            {data.email}
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-[14px] text-muted-foreground">{`Total invoices: ${data.invoices.length}`}</p>
-                          <p className="font-bold">
-                            {formattedNumber(
-                              data.totalClientHasPaid,
-                              invCurrency,
-                            )}
-                          </p>
-                        </div>
-                      </div>
-                    );
-                  })}
-              </div>
+              <TopClients columns={columnsTop} data={topClients} />
             </div>
           </div>
         </div>
