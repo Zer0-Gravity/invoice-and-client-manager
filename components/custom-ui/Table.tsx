@@ -77,11 +77,11 @@ export default function TableComp<TData extends RowData>({
                 </TableBody>
             </Table>
 
-            <div className="flex justify-between p-4 bg-card rounded-b-[15px]">
-                <p className="text-[14px] text-muted-foreground">{`Showing page ${tables.atoms.pagination.get().pageIndex + 1} out of ${tables.getPageCount()}`}</p>
+            <div className="flex justify-between p-4 bg-card rounded-b-[15px] items-center">
+                <p className="text-[12px] text-muted-foreground">{`Page ${tables.atoms.pagination.get().pageIndex + 1} out of ${tables.getPageCount()}`}</p>
                 <div className="flex gap-2 items-center">
                     <div className="flex gap-2 items-center">
-                        <p className="text-[14px] text-muted-foreground">
+                        <p className="text-[12px] text-muted-foreground">
                             Page size
                         </p>
                         <Select
