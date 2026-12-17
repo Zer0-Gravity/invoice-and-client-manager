@@ -1,18 +1,15 @@
 import LineChartComp from "./_components/LineChart";
-import BarChartComp from "./_components/BarChart";
 import PageWrapper from "@/components/custom-ui/PageWrapper";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import prisma from "@/lib/prisma";
 import { differenceInCalendarDays, format } from "date-fns";
-import { cards, StatusStyle } from "@/utils/json";
-import { StatusInvoice } from "@/app/generated/prisma/client";
-import { PackageOpen, TrendingUp, UsersRound } from "lucide-react";
-import { formattedNumber, getRate, sumInvoiceAmount } from "@/utils/helpers";
+import { formattedNumber } from "@/utils/helpers";
 import { RevenueCard } from "./_components/RevenueCard";
 import StatusCard from "./_components/StatusCard";
 import NeedAttention from "./_components/Table/NeedAttention";
 import { columns } from "./_components/Table/ColumnNeed";
+import { getRate } from "@/utils/revenue";
 
 export const instant = false;
 

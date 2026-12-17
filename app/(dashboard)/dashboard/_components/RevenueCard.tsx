@@ -1,5 +1,5 @@
-import { formattedNumber, getRevenueStats } from "@/utils/helpers";
 import { cards } from "@/utils/json";
+import { getRevenueStats } from "@/utils/revenue";
 
 interface RevenueProps {
   userId: string;
