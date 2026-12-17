@@ -4,13 +4,15 @@ import PageWrapper from "@/components/custom-ui/PageWrapper";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import prisma from "@/lib/prisma";
-import { format } from "date-fns";
+import { differenceInCalendarDays, format } from "date-fns";
 import { cards, StatusStyle } from "@/utils/json";
 import { StatusInvoice } from "@/app/generated/prisma/client";
 import { PackageOpen, TrendingUp, UsersRound } from "lucide-react";
 import { formattedNumber, getRate, sumInvoiceAmount } from "@/utils/helpers";
 import { RevenueCard } from "./_components/RevenueCard";
 import StatusCard from "./_components/StatusCard";
+import NeedAttention from "./_components/Table/NeedAttention";
+import { columns } from "./_components/Table/ColumnNeed";
 
 export const instant = false;
 
@@ -30,6 +32,7 @@ export default async function Dashboard() {
   });
 
   const currency = session.user.defaultCurrency ?? "USD";
+  const userId = session.user.id;
 
   const clientDb = await prisma.client.findMany({
     where: { userId: session.user.id },
@@ -38,9 +41,13 @@ export default async function Dashboard() {
     },
   });
 
-  const invoiceDb = await prisma.invoice.findMany({
-    where: { userId: session.user.id, status: "OVERDUE" },
-  });
+  const [invoices] = await Promise.all([
+    prisma.invoice.findMany({
+      where: { userId, status: "OVERDUE" },
+      select: { clientName: true, dueDate: true, currency: true, total: true },
+      orderBy: {dueDate: "asc"}
+    }),
+  ]);
 
   const rates = await getRate(currency);
 
@@ -90,11 +97,12 @@ export default async function Dashboard() {
     revenue: Math.round(monthlyTotal[i]),
   }));
 
-  const statusCount = await prisma.invoice.groupBy({
-    by: ["status"],
-    where: { userId: session.user.id },
-    _count: { status: true },
-  });
+
+  //Get the sanitized data for the column need attention
+  const invoicesData = invoices.map((inv) => ({
+    ...inv,
+    overdueBy: Math.max(0, differenceInCalendarDays(new Date(), inv.dueDate))
+  }))
 
   return (
     <PageWrapper>
@@ -107,49 +115,9 @@ export default async function Dashboard() {
           </div>
 
           <div className="flex gap-2">
-            <div className="attention h-full min-h-125 overflow-hidden bg-card p-2 flex-1">
+            <div className="attention h-fit overflow-hidden bg-card p-2 flex-2 rounded-[10px]">
               <p className="font-medium mb-3">Need Attention</p>
-
-              <div className="overflow-y-auto min-h-0 h-full flex flex-col gap-2 scroll-none">
-                {invoiceDb.length !== 0 ? (
-                  invoiceDb.map((inv) => {
-                    const status = StatusStyle[inv.status]; //Set the status Style
-
-                    return (
-                      <div
-                        key={inv.id}
-                        className="h-15 flex justify-between items-center bg-base p-2 rounded-md"
-                      >
-                        <p className="font-bold">{inv.clientName}</p>
-                        <p className="text-muted-foreground">
-                          {format(inv.dueDate, "PPP")}
-                        </p>
-                        <p className="font-bold">
-                          {formattedNumber(inv.total, inv.currency)}
-                        </p>
-                        <p
-                          style={{
-                            backgroundColor: `${status.color}50`,
-                            fontSize: "12px",
-                            padding: "8px",
-                            borderColor: `${status.color}`,
-                            color: `${status.color}`,
-                          }}
-                          className="rounded-full border font-semibold"
-                        >
-                          {status.label.slice(0, 1) +
-                            status.label.slice(1).toLowerCase()}
-                        </p>
-                      </div>
-                    );
-                  })
-                ) : (
-                  <div className="border rounded-md flex items-center justify-center gap-3 h-20 border-muted-foreground">
-                    <PackageOpen />
-                    <h1>Is empty here, no overdue invoices</h1>
-                  </div>
-                )}
-              </div>
+              <NeedAttention columns={columns} data={invoicesData} />
             </div>
             <div className="top h-full min-h-125 overflow-hidden bg-card p-2 flex-1">
               <p className="font-medium mb-2">Top Client</p>
