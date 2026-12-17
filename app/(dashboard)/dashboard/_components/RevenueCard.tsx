@@ -11,9 +11,9 @@ export async function RevenueCard({ userId, currency }: RevenueProps) {
 const format = new Intl.NumberFormat("en-US", {style: "currency", currency})
 
   return (
-    <div className="flex gap-2">
+    <div className="flex w-full gap-2">
       {cards.map((card, index) => (
-        <div key={index} className="h-[80px] w-[250px] rounded-[10px] flex flex-col gap-2 bg-card p-2">
+        <div key={index} className="h-[80px] flex-1 rounded-[10px] flex flex-col gap-2 bg-card p-2">
           <div className="flex justify-between">
             <h2 className="text-[14px] text-muted-foreground">{card.label}</h2>
             <card.Icon size={16} className={card.color} />

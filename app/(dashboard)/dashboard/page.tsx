@@ -103,99 +103,101 @@ export default async function Dashboard() {
           <RevenueCard userId={session.user.id} currency={currency} />
           <div className="flex gap-2 items-center">
             <LineChartComp data={chartData} currency={currency} />
-            <StatusCard/>
+            <StatusCard />
           </div>
 
-          <div className="attention h-full min-h-125 overflow-hidden">
-            <p className="font-medium mb-3">Need Attention</p>
+          <div className="flex gap-2">
+            <div className="attention h-full min-h-125 overflow-hidden bg-card p-2 flex-1">
+              <p className="font-medium mb-3">Need Attention</p>
 
-            <div className="overflow-y-auto min-h-0 h-full flex flex-col gap-2 scroll-none">
-              {invoiceDb.length !== 0 ? (
-                invoiceDb.map((inv) => {
-                  const status = StatusStyle[inv.status]; //Set the status Style
+              <div className="overflow-y-auto min-h-0 h-full flex flex-col gap-2 scroll-none">
+                {invoiceDb.length !== 0 ? (
+                  invoiceDb.map((inv) => {
+                    const status = StatusStyle[inv.status]; //Set the status Style
 
-                  return (
-                    <div
-                      key={inv.id}
-                      className="h-15 flex justify-between items-center bg-base p-2 rounded-md"
-                    >
-                      <p className="font-bold">{inv.clientName}</p>
-                      <p className="text-muted-foreground">
-                        {format(inv.dueDate, "PPP")}
-                      </p>
-                      <p className="font-bold">
-                        {formattedNumber(inv.total, inv.currency)}
-                      </p>
-                      <p
-                        style={{
-                          backgroundColor: `${status.color}50`,
-                          fontSize: "12px",
-                          padding: "8px",
-                          borderColor: `${status.color}`,
-                          color: `${status.color}`,
-                        }}
-                        className="rounded-full border font-semibold"
+                    return (
+                      <div
+                        key={inv.id}
+                        className="h-15 flex justify-between items-center bg-base p-2 rounded-md"
                       >
-                        {status.label.slice(0, 1) +
-                          status.label.slice(1).toLowerCase()}
-                      </p>
-                    </div>
-                  );
-                })
-              ) : (
-                <div className="border rounded-md flex items-center justify-center gap-3 h-20 border-muted-foreground">
-                  <PackageOpen />
-                  <h1>Is empty here, no overdue invoices</h1>
-                </div>
-              )}
-            </div>
-          </div>
-          <div className="top h-full min-h-125 overflow-hidden">
-            <p className="font-medium mb-2">Top Client</p>
-
-            <div className="overflow-y-auto min-h-0 h-full scroll-none flex flex-col gap-2">
-              {clientDb
-                //Filter client based their invoices status
-                .filter((client) =>
-                  client.invoices.some((data) => data.status === "PAID"),
-                )
-                //Pre calculate the array total and make it array copt
-                .map((data) => ({
-                  ...data,
-                  totalClientHasPaid: data.invoices.reduce(
-                    (acc, cur) => acc + cur.total,
-                    0,
-                  ),
-                }))
-                //Short based on their higher value
-                .sort((a, b) => b.invoices.length - a.invoices.length)
-                //display the data
-                .map((data) => {
-                  const invCurrency = data.invoices[0].currency;
-
-                  return (
-                    <div
-                      key={data.id}
-                      className="h-15 flex justify-between bg-base p-2 items-center rounded-md"
-                    >
-                      <div>
-                        <h1 className="font-bold">{data.businessName}</h1>
-                        <p className="text-muted-foreground text-[14px]">
-                          {data.email}
+                        <p className="font-bold">{inv.clientName}</p>
+                        <p className="text-muted-foreground">
+                          {format(inv.dueDate, "PPP")}
                         </p>
-                      </div>
-                      <div>
-                        <p className="text-[14px] text-muted-foreground">{`Total invoices: ${data.invoices.length}`}</p>
                         <p className="font-bold">
-                          {formattedNumber(
-                            data.totalClientHasPaid,
-                            invCurrency,
-                          )}
+                          {formattedNumber(inv.total, inv.currency)}
+                        </p>
+                        <p
+                          style={{
+                            backgroundColor: `${status.color}50`,
+                            fontSize: "12px",
+                            padding: "8px",
+                            borderColor: `${status.color}`,
+                            color: `${status.color}`,
+                          }}
+                          className="rounded-full border font-semibold"
+                        >
+                          {status.label.slice(0, 1) +
+                            status.label.slice(1).toLowerCase()}
                         </p>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })
+                ) : (
+                  <div className="border rounded-md flex items-center justify-center gap-3 h-20 border-muted-foreground">
+                    <PackageOpen />
+                    <h1>Is empty here, no overdue invoices</h1>
+                  </div>
+                )}
+              </div>
+            </div>
+            <div className="top h-full min-h-125 overflow-hidden bg-card p-2 flex-1">
+              <p className="font-medium mb-2">Top Client</p>
+
+              <div className="overflow-y-auto min-h-0 h-full scroll-none flex flex-col gap-2">
+                {clientDb
+                  //Filter client based their invoices status
+                  .filter((client) =>
+                    client.invoices.some((data) => data.status === "PAID"),
+                  )
+                  //Pre calculate the array total and make it array copt
+                  .map((data) => ({
+                    ...data,
+                    totalClientHasPaid: data.invoices.reduce(
+                      (acc, cur) => acc + cur.total,
+                      0,
+                    ),
+                  }))
+                  //Short based on their higher value
+                  .sort((a, b) => b.invoices.length - a.invoices.length)
+                  //display the data
+                  .map((data) => {
+                    const invCurrency = data.invoices[0].currency;
+
+                    return (
+                      <div
+                        key={data.id}
+                        className="h-15 flex justify-between bg-base p-2 items-center rounded-md"
+                      >
+                        <div>
+                          <h1 className="font-bold">{data.businessName}</h1>
+                          <p className="text-muted-foreground text-[14px]">
+                            {data.email}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-[14px] text-muted-foreground">{`Total invoices: ${data.invoices.length}`}</p>
+                          <p className="font-bold">
+                            {formattedNumber(
+                              data.totalClientHasPaid,
+                              invCurrency,
+                            )}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })}
+              </div>
             </div>
           </div>
         </div>
