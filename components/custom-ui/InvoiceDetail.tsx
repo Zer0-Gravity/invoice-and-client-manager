@@ -287,8 +287,8 @@ export default function InvoiceDetail({ id }: { id: string }) {
                             <div className="flex gap-3 items-center">
                                 <Dialog>
                                     <DialogTrigger className="flex gap-2 items-center px-3 py-1 bg-primary rounded-full active:scale-98">
-                                        <FileText size={16} />
-                                        <span>Save to PDF</span>
+                                        <FileText size={16} className="text-foreground-secondary"/>
+                                        <p className="text-foreground-secondary">Save to PDF</p>
                                     </DialogTrigger>
                                     <DialogContent className="backdrop-blur-2xl w-[90vw] max-w-5xl sm:max-w-5xl">
                                         <DialogHeader>
@@ -323,8 +323,8 @@ export default function InvoiceDetail({ id }: { id: string }) {
                                                     className="bg-primary px-2 py-1 rounded-full active:scale-98"
                                                 >
                                                     <div className="flex gap-2 items-center text-foreground-primary">
-                                                        <Download size={14} />
-                                                        <p className="text-[14px]">
+                                                        <Download size={14} className="text-foreground-secondary"/>
+                                                        <p className="text-[14px] text-foreground-secondary">
                                                             Download PDF
                                                         </p>
                                                     </div>

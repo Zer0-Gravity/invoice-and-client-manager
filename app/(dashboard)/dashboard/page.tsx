@@ -143,7 +143,7 @@ export default async function Dashboard() {
               <p className="font-medium mb-3">Need Attention</p>
               <NeedAttention columns={columns} data={invoicesData} />
             </div>
-            <div className="top h-fit overflow-hidden bg-card p-2 flex-1">
+            <div className="top h-fit overflow-hidden bg-card p-2 flex-1 rounded-[10px]">
               <p className="font-medium mb-2">Top Client</p>
               <TopClients columns={columnsTop} data={topClients} />
             </div>
