@@ -6,7 +6,7 @@ import { createColumnHelper } from "@tanstack/react-table";
 import Link from "next/link";
 
 export interface InvoiceColumnHelper {
-    id?: string;
+    id: string;
     businessName: string;
     contactPerson: string;
     email: string;
