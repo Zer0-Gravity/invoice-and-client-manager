@@ -19,7 +19,7 @@ export default function Hero() {
 
       if (error) {
         toast.error("Failed to sign in anonymously. Please try again.");
-        return
+        return;
       }
 
       route.push("/dashboard");
@@ -61,7 +61,14 @@ export default function Hero() {
               onClick={handleDemoClick}
               disabled={isLoading}
             >
-              {isLoading ? <div className="flex gap-2 items-center"><Loader2 size={20} className="animate-spin"/><p className="select-none">Loading demo</p></div> : <p>Try Demo</p>}
+              {isLoading ? (
+                <div className="flex gap-2 items-center">
+                  <Loader2 size={20} className="animate-spin" />
+                  <p className="select-none text-foreground-secondary font-semibold">Loading demo</p>
+                </div>
+              ) : (
+                <p className="text-foreground-secondary font-semibold">Try Demo</p>
+              )}
             </button>
           </div>
         </div>
