@@ -1,4 +1,4 @@
-import { Loader2, LogOut, Settings } from "lucide-react";
+import { ChevronDown, Loader2, LogOut, Settings } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { authClient } from "@/lib/auth-client";
@@ -54,10 +54,13 @@ export default function AccountProfile() {
         </Avatar>
       </div>
 
-        <div className="w-0.5 rounded-full h-full bg-muted-foreground"/>
+      {/* Garis raja ngawi */}
+      <div className="w-0.5 rounded-full h-full bg-muted-foreground"/>
+
       <Popover>
-        <PopoverTrigger className="flex gap-2 items-center hover:bg-card">
-            <Settings size={20} className="text-muted-foreground hover:text-foreground"/>
+        <PopoverTrigger className="group flex gap-2 h-full items-center hover:bg-card rounded-[10px] transition-all p-2">
+            <Settings size={20} className="text-muted-foreground"/>
+            <ChevronDown size={20} className="text-muted-foreground rotate-90 group-hover:rotate-0 transition-all"/>
         </PopoverTrigger>
         <PopoverContent>
           <div className="space-y-3">
