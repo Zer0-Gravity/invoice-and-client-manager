@@ -18,16 +18,17 @@ import { Loader2, Search, Trash, X } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { deleteClient } from "../actions";
+import { InvoiceColumnHelper } from "./columns";
 
-interface ClientTableProps<TData extends { id: string }> {
-    columns: ColumnDef<typeof features, TData, any>[];
-    data: TData[];
+interface ClientTableProps {
+    columns: ColumnDef<typeof features, InvoiceColumnHelper, any>[];
+    data: InvoiceColumnHelper[];
 }
 
-export default function ClientTable<TData extends { id: string }>({
+export default function ClientTable({
     columns,
     data,
-}: ClientTableProps<TData>) {
+}: ClientTableProps) {
     const tables = useTable({
         data,
         columns,
