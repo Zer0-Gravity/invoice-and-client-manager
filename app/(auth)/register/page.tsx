@@ -11,6 +11,7 @@ import { authClient } from "@/lib/auth-client";
 import { Suspense, useState } from "react";
 import { toast } from "react-hot-toast";
 import LoadingState from "../_components/LoadingState";
+import { useRouter } from "next/navigation";
 
 const validatorSchema = z
   .object({
@@ -45,6 +46,8 @@ export default function Register() {
     resolver: zodResolver(validatorSchema),
   });
 
+  const route = useRouter()
+
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const handleRegister = async (data: registerData) => {
@@ -54,7 +57,7 @@ export default function Register() {
       name: data.email.split("@")[0],
       email: data.email,
       password: data.password,
-      callbackURL: "/onboarding",
+      callbackURL: "/login",
     });
 
     if (error) {
@@ -64,6 +67,7 @@ export default function Register() {
     }
 
     setIsLoading(false);
+    route.push("/login")
   };
 
   return (
