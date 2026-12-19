@@ -12,6 +12,7 @@ export default function AccountProfile() {
   const { data: user, isPending, error } = authClient.useSession();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const isDemo = user?.user.isAnonymous === true;
 
   if (isPending)
     return (
@@ -55,12 +56,15 @@ export default function AccountProfile() {
       </div>
 
       {/* Garis raja ngawi */}
-      <div className="w-0.5 rounded-full h-full bg-muted-foreground"/>
+      <div className="w-0.5 rounded-full h-full bg-muted-foreground" />
 
       <Popover>
         <PopoverTrigger className="group flex gap-2 h-full items-center hover:bg-card rounded-[10px] transition-all p-2">
-            <Settings size={20} className="text-muted-foreground"/>
-            <ChevronDown size={20} className="text-muted-foreground rotate-90 group-hover:rotate-0 transition-all"/>
+          <Settings size={20} className="text-muted-foreground" />
+          <ChevronDown
+            size={20}
+            className="text-muted-foreground rotate-90 group-hover:rotate-0 transition-all"
+          />
         </PopoverTrigger>
         <PopoverContent>
           <div className="space-y-3">
@@ -81,27 +85,36 @@ export default function AccountProfile() {
               </div>
             </div>
             <div className="flex justify-between items-center p-2 rounded-md bg-muted-background">
-                <h2 className="font-medium">Theme</h2><ButtonTheme/>
+              <h2 className="font-medium">Theme</h2>
+              <ButtonTheme />
             </div>
-            <Link
-              href={"/account"}
-              className="flex gap-2 items-center p-2 bg-muted-background rounded-md"
-            >
-              <Settings size={16} />
-              <p>Account Setting</p>
-            </Link>
-            <button
-              onClick={handleLogOut}
-              className="group p-2 bg-red-500/30 border border-red-500 w-full rounded-md flex items-center gap-2 justify-center hover:bg-red-500 transition-colors"
-            >
-              <LogOut
-                size={16}
-                className="text-red-500 group-hover:text-white transition-colors"
-              />
-              <p className="text-red-500 font-bold group-hover:text-white transition-colors">
-                Log Out
-              </p>
-            </button>
+            {!isDemo && (
+              <Link
+                href={"/account"}
+                className="flex gap-2 items-center p-2 bg-muted-background rounded-md"
+              >
+                <Settings size={16} />
+                <p>Account Setting</p>
+              </Link>
+            )}
+            {isDemo ? (
+              <button className="p-2 bg-primary/30 w-full rounded-md" onClick={() => router.push("/register?from=demo")}>
+                <p className="text-primary">Create Account / Login</p>
+              </button>
+            ) : (
+              <button
+                onClick={handleLogOut}
+                className="group p-2 bg-red-500/30 border border-red-500 w-full rounded-md flex items-center gap-2 justify-center hover:bg-red-500 transition-colors"
+              >
+                <LogOut
+                  size={16}
+                  className="text-red-500 group-hover:text-white transition-colors"
+                />
+                <p className="text-red-500 font-bold group-hover:text-white transition-colors">
+                  Log Out
+                </p>
+              </button>
+            )}
           </div>
         </PopoverContent>
       </Popover>

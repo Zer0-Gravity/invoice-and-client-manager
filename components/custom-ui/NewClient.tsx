@@ -92,7 +92,7 @@ export default function NewClient() {
         <>
             {/* Main Dialog */}
             <Dialog open={isOpen} onOpenChange={handleInteract}>
-                <DialogTrigger className="bg-primary p-2 rounded-lg flex items-center gap-2 active:scale-98">
+                <DialogTrigger className="bg-primary p-2 rounded-lg flex items-center gap-2 active:scale-98 cursor-pointer">
                     <UserRound size={14} className="text-foreground-primary" />
                     <p className="text-[14px] text-foreground-primary">
                         New Client

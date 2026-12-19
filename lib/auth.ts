@@ -32,6 +32,8 @@ export const auth = betterAuth({
                 onboard: true,
                 bussinessName: "Demo Business",
                 defaultCurrency: "USD",
+                firstName: "Guest",
+                lastName: "Demo"
               }
             }
           }
