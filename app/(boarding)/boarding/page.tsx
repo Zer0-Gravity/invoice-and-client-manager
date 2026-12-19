@@ -5,10 +5,12 @@ import SelectCurrency from "./_components/SelectButton";
 import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { InputBoarding } from "./_components/InputBoarding";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { updateUser } from "./actions";
-import { useRouter } from "next/navigation"
+import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
+import Image from "next/image";
+import { useTheme } from "next-themes";
 
 const validatorSchema = z.object({
   firstName: z.string({
@@ -34,6 +36,9 @@ export default function BoardingPage() {
   const methods = useForm<boardingData>({
     resolver: zodResolver(validatorSchema),
   });
+  const { resolvedTheme } = useTheme();
+  const [mounted, setMounted] = useState<boolean>(false);
+  useEffect(() => setMounted(true), []);
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const router = useRouter();
@@ -57,8 +62,17 @@ export default function BoardingPage() {
 
   return (
     <main className="h-screen p-5 md:px-20 flex flex-col justify-center">
-      <section className="flex-1 flex items-center justify-center border">
-        <h1 className="text-[25px] font-bold">MERCURIO</h1>
+      <section className="flex-1 flex items-center justify-center">
+        <Image
+          src={
+            mounted && resolvedTheme === "dark"
+              ? "/Logo_Light.svg"
+              : "/Logo_Dark.svg"
+          }
+          width={400}
+          height={200}
+          alt="logo"
+        />
       </section>
 
       <section className="flex-2 flex flex-col gap-5">
@@ -121,11 +135,16 @@ export default function BoardingPage() {
             >
               {isLoading ? (
                 <div className="flex gap-2 items-center justify-center">
-                  <Loader2 size={16} /> <p className="text-[14px] text-foreground-primary">Processing</p>
+                  <Loader2 size={16} />{" "}
+                  <p className="text-[14px] text-foreground-primary">
+                    Processing
+                  </p>
                 </div>
               ) : (
                 <div>
-                  <p className="text-[14px] text-foreground-primary">Continue</p>
+                  <p className="text-[14px] text-foreground-primary">
+                    Continue
+                  </p>
                 </div>
               )}
             </button>
