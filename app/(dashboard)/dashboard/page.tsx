@@ -11,6 +11,9 @@ import { columns } from "./_components/Table/ColumnNeed";
 import { getRate } from "@/utils/revenue";
 import TopClients from "./_components/Table/TopClients";
 import { columnsTop } from "./_components/Table/ColumnTop";
+import Link from "next/link";
+import { ReceiptText, UserRound } from "lucide-react";
+import NewClient from "@/components/custom-ui/NewClient";
 
 export const instant = false;
 
@@ -132,6 +135,16 @@ export default async function Dashboard() {
     <PageWrapper>
       <section className="p-5 flex h-full justify-center overflow-y-auto scroll-none">
         <div className="h-full space-y-2">
+          <div className="flex gap-2 items-center">
+            <NewClient />
+            <Link
+              href={"/invoices/new"}
+              className="bg-primary p-2 rounded-[10px] flex gap-2 items-center active:scale-98"
+            >
+              <ReceiptText size={16} />{" "}
+              <p className="text-[14px] text-foreground-primary">Create Invoce</p>
+            </Link>
+          </div>
           <RevenueCard userId={session.user.id} currency={currency} />
           <div className="flex gap-2 items-center">
             <LineChartComp data={chartData} currency={currency} />
