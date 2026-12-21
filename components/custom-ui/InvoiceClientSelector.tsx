@@ -57,7 +57,7 @@ export default function ClientSelector({ client }: { client: Client[] }) {
                                 <p>Select Client</p>
                             )}
                         </SelectTrigger>
-                        <SelectContent className="w-fit">
+                        <SelectContent>
                             {client.map((client) => (
                                 <SelectItem
                                     key={client.id}

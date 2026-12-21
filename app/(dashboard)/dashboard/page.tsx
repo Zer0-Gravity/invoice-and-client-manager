@@ -141,7 +141,7 @@ export default async function Dashboard() {
               href={"/invoices/new"}
               className="bg-primary p-2 rounded-[10px] flex gap-2 items-center active:scale-98"
             >
-              <ReceiptText size={16} />{" "}
+              <ReceiptText size={16} className="text-foreground-primary"/>{" "}
               <p className="text-[14px] text-foreground-primary">Create Invoce</p>
             </Link>
           </div>

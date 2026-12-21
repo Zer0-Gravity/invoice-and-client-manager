@@ -76,12 +76,6 @@ export default function LineChartComp({ data, currency }: PropsLineChart) {
                         height={15}
                         axisLine={false}
                     />
-                    <YAxis
-                        dataKey="revenue"
-                        tickLine={false}
-                        width={15}
-                        axisLine={false}
-                    />
                 </AreaChart>
             </ChartContainer>
         </div>
