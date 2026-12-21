@@ -13,7 +13,7 @@ Mercurio is a full-stack web application designed to simplify financial tracking
 ## Screenshots
 | Dashboard | Clients | Invoices | Creating Invoice | 
 |------|--------|----------|---------|
-| ![](/Demo/Dashboard.png) | ![](/Demo/Clients.png) | ![](/Demo/Invoices.png) |![](/Demo/Create-Invoices.png)
+| ![](public/Demo/Dashboard.png) | ![](public/Demo/Clients.png) | ![](public/Demo/Invoices.png) |![](public/Demo/Create-Invoices.png)
 
 ## Tech Stack
 - **Frameworks:** Next.Js, Typescript
